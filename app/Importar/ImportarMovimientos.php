@@ -3,6 +3,7 @@
 namespace App\Importar;
 
 use App\Finanzas\Categoria;
+use App\Finanzas\Categorizador;
 use App\Finanzas\Saldos;
 use App\Models\Cuenta;
 use App\Models\Importacion;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ImportarMovimientos
 {
-    public function __construct(private Saldos $saldos) {}
+    public function __construct(private Saldos $saldos, private Categorizador $categorizador) {}
 
     /** @param  list<list<string>>  $filas */
     public function ejecutar(Cuenta $cuenta, array $filas, Correspondencia $m, string $archivo): Importacion
@@ -38,6 +39,7 @@ class ImportarMovimientos
                 if (isset($existentes[$huella])) {
                     continue;
                 }
+                $categoria = $this->categorizador->categorizar($cuenta->user, $l['normalizado']);
                 $nuevos[] = [
                     'cuenta_id' => $cuenta->id,
                     'importacion_id' => $importacion->id,
@@ -47,8 +49,8 @@ class ImportarMovimientos
                     'concepto_normalizado' => $l['normalizado'],
                     'importe_centimos' => $l['importe'],
                     'saldo_centimos' => $l['saldo'],
-                    'categoria' => Categoria::SinCategoria->value,
-                    'categoria_por' => 'ninguna',
+                    'categoria' => ($categoria ?? Categoria::SinCategoria)->value,
+                    'categoria_por' => $categoria ? 'regla' : 'ninguna',
                     'huella' => $huella,
                     'created_at' => $ahora,
                     'updated_at' => $ahora,

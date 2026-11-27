@@ -53,7 +53,7 @@ enum Categoria: string
         };
     }
 
-    /** Grupo ECOICOP del INE; null si no es gasto de consumo. */
+    /** Grupo ECOICOP v2 del INE (13 grupos); null si no es gasto de consumo. */
     public function grupoIpc(): ?string
     {
         return match ($this) {
@@ -68,7 +68,9 @@ enum Categoria: string
             self::Ocio => '09',
             self::Educacion => '10',
             self::Restaurantes => '11',
-            self::Seguros, self::OtrosGastos => '12',
+            self::Seguros => '12',
+            // ECOICOP v2 (desde 2026): cuidado personal, protección social y bienes y servicios diversos.
+            self::OtrosGastos => '13',
             default => null,
         };
     }

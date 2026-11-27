@@ -5,6 +5,7 @@ use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
 use App\Http\Controllers\ImportarController;
+use App\Http\Controllers\InflacionController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\PortadaController;
 use App\Http\Controllers\ReglaController;
@@ -36,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('movimientos/exportar', [MovimientoController::class, 'exportar'])->name('movimientos.exportar');
     Route::resource('movimientos', MovimientoController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('gastos', GastosController::class)->name('gastos');
+    Route::get('inflacion', InflacionController::class)->name('inflacion');
     Route::resource('reglas', ReglaController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 

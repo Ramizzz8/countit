@@ -7,8 +7,8 @@ return [
     // Estadísticas de visitas sin cookies (GoatCounter autoalojado). Vacío = sin contador.
     'goatcounter' => env('COUNTIT_GOATCOUNTER'),
 
-    // Tabla del INE con los índices nacionales general y por grupos ECOICOP (se comprueba en la tarea de inflación).
+    // Tabla del INE con los índices nacionales general y por grupos ECOICOP v2, la vigente desde 2026.
     'ine' => [
-        'tabla' => env('COUNTIT_INE_TABLA', '50913'),
+        'tabla' => env('COUNTIT_INE_TABLA', '76125'),
     ],
 ];

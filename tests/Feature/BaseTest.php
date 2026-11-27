@@ -9,6 +9,13 @@ it('usa español y Madrid', function () {
         ->and(config('app.name'))->toBe('Countit');
 });
 
+it('cuenta las visitas con GoatCounter solo si está configurado', function () {
+    $this->get('/login')->assertDontSee('goatcounter', false);
+
+    config(['countit.goatcounter' => 'https://stats-countit.andresrami.com/']);
+    $this->get('/login')->assertSee('data-goatcounter="https://stats-countit.andresrami.com/count"', false);
+});
+
 it('una persona no ve la cuenta de otra', function () {
     $ana = User::factory()->create();
     $bea = User::factory()->create();

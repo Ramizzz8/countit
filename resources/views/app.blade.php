@@ -17,6 +17,10 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        @if (config('countit.goatcounter'))
+            <script data-goatcounter="{{ rtrim(config('countit.goatcounter'), '/') }}/count" async src="{{ rtrim(config('countit.goatcounter'), '/') }}/count.js"></script>
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>

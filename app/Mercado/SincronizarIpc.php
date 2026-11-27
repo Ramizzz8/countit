@@ -15,7 +15,14 @@ class SincronizarIpc
     {
         try {
             $filas = $this->ine->indices();
-            IndiceIpc::upsert($filas, ['grupo', 'periodo'], ['indice', 'variacion_anual']);
+            // Solo se actualiza lo que viene: un dato que falte en la respuesta no borra el guardado.
+            $porColumnas = collect($filas)->groupBy(fn ($f) => implode(',', array_keys(array_filter(
+                ['indice' => $f['indice'], 'variacion_anual' => $f['variacion_anual']], fn ($v) => $v !== null))));
+            foreach ($porColumnas as $columnas => $grupo) {
+                if ($columnas !== '') {
+                    IndiceIpc::upsert($grupo->all(), ['grupo', 'periodo'], explode(',', $columnas));
+                }
+            }
 
             return Sincronizacion::create(['fuente' => 'ine', 'estado' => 'ok', 'filas' => count($filas)]);
         } catch (Throwable $e) {

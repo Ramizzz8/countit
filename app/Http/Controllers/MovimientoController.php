@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Finanzas\Categoria;
 use App\Finanzas\Categorizador;
+use App\Finanzas\DetectarAvisos;
 use App\Importar\LeerValores;
 use App\Models\Movimiento;
 use App\Models\User;
@@ -40,7 +41,7 @@ class MovimientoController extends Controller
         return Inertia::render('movimientos', [
             'vacio' => ! $u->movimientos()->exists(),
             'movimientos' => $movimientos,
-            'filtros' => $request->only(['q', 'cuenta', 'categoria', 'desde', 'hasta', 'min', 'max']),
+            'filtros' => array_filter($request->only(['q', 'cuenta', 'categoria', 'desde', 'hasta', 'min', 'max']), 'is_string'),
             'cuentas' => $u->cuentas()->orderBy('id')->get(['id', 'nombre']),
             'categorias' => Categoria::opciones(),
         ]);
@@ -123,6 +124,7 @@ class MovimientoController extends Controller
     public function destroy(Movimiento $movimiento): RedirectResponse
     {
         $movimiento->delete();
+        app(DetectarAvisos::class)->para(request()->user());
 
         return back()->with('exito', 'Movimiento borrado.');
     }
@@ -130,35 +132,56 @@ class MovimientoController extends Controller
     private function filtrados(User $u, Request $r): Builder
     {
         $q = Movimiento::query()->select('movimientos.*')->whereIn('cuenta_id', $u->cuentas()->select('id'));
-        if ($texto = trim((string) $r->query('q'))) {
-            $q->where(fn ($w) => $w->where('concepto', 'like', "%{$texto}%")->orWhere('concepto_normalizado', 'like', '%'.LeerValores::normalizar($texto).'%'));
+        if ($texto = trim(self::texto($r, 'q'))) {
+            // Los comodines se buscan como texto, y la versión normalizada solo si queda algo de ella.
+            $como = fn (string $t) => '%'.strtr($t, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $normalizado = LeerValores::normalizar($texto);
+            $q->where(function ($w) use ($como, $texto, $normalizado) {
+                $w->whereRaw("concepto like ? escape '!'", [$como($texto)]);
+                if ($normalizado !== '') {
+                    $w->orWhere('concepto_normalizado', 'like', '%'.$normalizado.'%');
+                }
+            });
         }
-        if ($r->filled('cuenta')) {
-            $q->where('cuenta_id', $r->integer('cuenta'));
+        if ($cuenta = self::texto($r, 'cuenta')) {
+            $q->where('cuenta_id', (int) $cuenta);
         }
-        if ($r->filled('categoria')) {
-            $q->where('categoria', (string) $r->query('categoria'));
+        if ($categoria = self::texto($r, 'categoria')) {
+            $q->where('categoria', $categoria);
         }
         foreach (['desde' => '>=', 'hasta' => '<='] as $campo => $op) {
-            $f = (string) $r->query($campo);
+            $f = self::texto($r, $campo);
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $f)) {
                 $q->where('fecha', $op, $f);
             }
         }
         // Mínimo y máximo se refieren a lo gastado (en euros, en positivo).
-        if (($min = LeerValores::importe((string) $r->query('min'))) !== null) {
+        if (($min = LeerValores::importe(self::texto($r, 'min'))) !== null) {
             $q->where('importe_centimos', '<=', -abs($min));
         }
-        if (($max = LeerValores::importe((string) $r->query('max'))) !== null) {
+        if (($max = LeerValores::importe(self::texto($r, 'max'))) !== null) {
             $q->where('importe_centimos', '<', 0)->where('importe_centimos', '>=', -abs($max));
         }
 
         return $q;
     }
 
+    /** Un parámetro de la URL como texto (si llega una lista, se ignora). */
+    private static function texto(Request $r, string $clave): string
+    {
+        $v = $r->query($clave);
+
+        return is_string($v) ? $v : '';
+    }
+
+    /** Celda de texto: entrecomillada si hace falta y sin que una hoja de cálculo la tome por fórmula. */
     private static function csv(string $texto): string
     {
-        return str_contains($texto, ';') || str_contains($texto, '"') ? '"'.str_replace('"', '""', $texto).'"' : $texto;
+        if ($texto !== '' && str_contains("=+-@\t\r", $texto[0])) {
+            $texto = "'".$texto;
+        }
+
+        return strpbrk($texto, ";\"\n\r") !== false ? '"'.str_replace('"', '""', $texto).'"' : $texto;
     }
 
     /**

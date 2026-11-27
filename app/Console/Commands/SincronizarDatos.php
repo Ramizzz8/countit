@@ -31,7 +31,7 @@ class SincronizarDatos extends Command
 
         // Con los datos del día, los avisos de cada persona (suscripciones, gastos raros, revisión del Euríbor).
         if (! $fuente) {
-            User::whereHas('cuentas')->each(fn (User $u) => app(DetectarAvisos::class)->para($u));
+            User::whereHas('cuentas')->orWhereHas('avisos')->each(fn (User $u) => app(DetectarAvisos::class)->para($u));
         }
 
         return self::SUCCESS;

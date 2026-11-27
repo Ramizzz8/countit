@@ -10,7 +10,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Avisos que se calculan solos a partir de los movimientos:
- * - suscripción: el mismo comercio cobra un importe parecido (±15 % de la mediana) cada mes, al menos 3 veces;
+ * - suscripción: el mismo comercio cobra un importe parecido (±15 % de la mediana) cada mes o cada año, al menos
+ *   3 veces y sigue cobrando;
  * - subida: el último cargo de una suscripción es más de un 2 % mayor que la mediana de los anteriores;
  * - gasto raro (últimos 90 días): por encima de la media + 3 desviaciones de su categoría (con 8 o más
  *   movimientos), o un comercio nuevo con 300 € o más;
@@ -26,67 +27,96 @@ class DetectarAvisos
     public function para(User $u): int
     {
         $hoy = CarbonImmutable::today();
-        $gastos = Movimiento::query()->whereIn('cuenta_id', $u->cuentas()->select('id'))
+        // 38 meses: hacen falta tres cargos para reconocer una suscripción anual.
+        $todos = Movimiento::query()->whereIn('cuenta_id', $u->cuentas()->select('id'))
             ->where('importe_centimos', '<', 0)
-            ->where('fecha', '>=', $hoy->subMonths(13)->toDateString())
+            ->where('fecha', '>=', $hoy->subMonths(38)->toDateString())
             ->orderBy('fecha')->orderBy('id')->get(['id', 'fecha', 'concepto', 'concepto_normalizado', 'importe_centimos', 'categoria']);
+        $ultimoAno = $todos->filter(fn ($m) => $m->fecha->gte($hoy->subMonths(13)));
 
         $avisos = [
-            ...$this->suscripciones($gastos),
-            ...$this->raros($gastos, $hoy),
+            ...$this->suscripciones($todos, $hoy),
+            ...$this->raros($ultimoAno, $hoy),
             ...$this->euribor($u, $hoy),
         ];
         foreach ($avisos as $a) {
             Aviso::updateOrCreate(['user_id' => $u->id, 'clave' => $a['clave']], $a);
         }
+        // Lo que ya no se detecta (suscripción cancelada, movimientos borrados…) deja de avisar.
+        // Los descartados se conservan para que no vuelvan.
+        $u->avisos()->whereNull('descartado_en')->whereNotIn('clave', array_column($avisos, 'clave'))->delete();
 
         return count($avisos);
     }
 
     /** @return list<array<string, mixed>> */
-    private function suscripciones(Collection $gastos): array
+    private function suscripciones(Collection $gastos, CarbonImmutable $hoy): array
     {
         $avisos = [];
         $porComercio = $gastos->reject(fn ($m) => in_array($m->categoria, self::NO_SUSCRIPCION, true))
             ->groupBy(fn ($m) => Categorizador::comercio($m->concepto_normalizado))->forget('');
 
-        foreach ($porComercio as $comercio => $movs) {
-            if ($movs->count() < 3) {
-                continue;
-            }
-            $importes = $movs->map(fn ($m) => -$m->importe_centimos)->values();
-            $mediana = self::mediana($importes->all());
-            $estables = $importes->filter(fn ($v) => abs($v - $mediana) <= $mediana * 0.15)->count();
-            $intervalos = $movs->values()->sliding(2)->map(fn ($p) => $p->first()->fecha->diffInDays($p->last()->fecha))->values()->all();
-            $intervalo = self::mediana($intervalos);
-            // Un cargo al mes: intervalos de 26 a 35 días y casi todos los importes parecidos, sin dos cobros el mismo mes.
-            $mensual = $intervalo >= 26 && $intervalo <= 35 && min($intervalos) >= 20;
-            if (! $mensual || $estables < $importes->count() * 0.75) {
-                continue;
-            }
+        foreach ($porComercio as $comercio => $todos) {
+            // Mensual: se mira el último año y sigue viva si cobró en los últimos 45 días.
+            $recientes = $todos->filter(fn ($m) => $m->fecha->gte($hoy->subMonths(13)))->values();
+            if ($this->periodica($recientes, 26, 35, 20) && $recientes->last()->fecha->gte($hoy->subDays(45))) {
+                array_push($avisos, ...$this->avisosDeSuscripcion((string) $comercio, $recientes, false));
 
-            $ultimo = $movs->last();
-            $importe = -$ultimo->importe_centimos;
-            $nombre = self::nombre($ultimo->concepto, $comercio);
+                continue;
+            }
+            // Anual: tres cargos separados un año, el último hace menos de 13 meses.
+            $todos = $todos->values();
+            if ($this->periodica($todos, 350, 380, 300) && $todos->last()->fecha->gte($hoy->subDays(400))) {
+                array_push($avisos, ...$this->avisosDeSuscripcion((string) $comercio, $todos, true));
+            }
+        }
+
+        return $avisos;
+    }
+
+    /** Al menos 3 cargos, a intervalos regulares y casi todos de importe parecido (±15 %). */
+    private function periodica(Collection $movs, int $desde, int $hasta, int $minimo): bool
+    {
+        if ($movs->count() < 3) {
+            return false;
+        }
+        $importes = $movs->map(fn ($m) => -$m->importe_centimos);
+        $mediana = self::mediana($importes->all());
+        $estables = $importes->filter(fn ($v) => abs($v - $mediana) <= $mediana * 0.15)->count();
+        $intervalos = $movs->sliding(2)->map(fn ($p) => $p->first()->fecha->diffInDays($p->last()->fecha))->values()->all();
+        $intervalo = self::mediana($intervalos);
+
+        return $intervalo >= $desde && $intervalo <= $hasta && min($intervalos) >= $minimo && $estables >= $importes->count() * 0.75;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function avisosDeSuscripcion(string $comercio, Collection $movs, bool $anual): array
+    {
+        $ultimo = $movs->last();
+        $importe = -$ultimo->importe_centimos;
+        $alMes = $anual ? (int) round($importe / 12) : $importe;
+        $alAno = $anual ? $importe : $importe * 12;
+        $dias = (int) self::mediana($movs->sliding(2)->map(fn ($p) => $p->first()->fecha->diffInDays($p->last()->fecha))->values()->all());
+        $proximo = $anual ? $ultimo->fecha->addYear() : $ultimo->fecha->addDays($dias);
+        $nombre = self::nombre($ultimo->concepto, $comercio);
+
+        $avisos = [[
+            'tipo' => 'suscripcion',
+            'clave' => "suscripcion:{$comercio}",
+            'titulo' => "{$nombre}: ".Dinero::texto($importe).($anual ? ' al año' : ' al mes'),
+            'detalle' => ($anual ? 'Cobro anual. Al mes son '.Dinero::texto($alMes) : 'Cobro mensual. Al año son '.Dinero::texto($alAno)).'. Próximo cargo hacia el '.$proximo->format('d/m/Y').'.',
+            'datos' => ['comercio' => $nombre, 'al_mes' => $alMes, 'al_ano' => $alAno, 'proximo' => $proximo->toDateString()],
+        ]];
+
+        $antes = self::mediana($movs->slice(0, -1)->map(fn ($m) => -$m->importe_centimos)->all());
+        if ($importe > $antes * 1.02) {
             $avisos[] = [
-                'tipo' => 'suscripcion',
-                'clave' => "suscripcion:{$comercio}",
-                'titulo' => "{$nombre}: ".Dinero::texto($importe).' al mes',
-                'detalle' => 'Cobro mensual. Al año son '.Dinero::texto($importe * 12).'. Próximo cargo hacia el '.$ultimo->fecha->addDays((int) $intervalo)->format('d/m').'.',
-                'datos' => ['comercio' => $nombre, 'al_mes' => $importe, 'al_ano' => $importe * 12, 'proximo' => $ultimo->fecha->addDays((int) $intervalo)->toDateString()],
+                'tipo' => 'subida',
+                'clave' => "subida:{$comercio}:".$ultimo->fecha->format('Y-m'),
+                'titulo' => "{$nombre} ha subido de ".Dinero::texto((int) $antes).' a '.Dinero::texto($importe),
+                'detalle' => 'Son '.Dinero::texto((int) (($importe - $antes) * ($anual ? 1 : 12))).' más al año.',
+                'datos' => ['comercio' => $nombre, 'antes' => (int) $antes, 'ahora' => $importe],
             ];
-
-            $anteriores = $importes->slice(0, -1)->all();
-            $antes = self::mediana($anteriores);
-            if ($importe > $antes * 1.02) {
-                $avisos[] = [
-                    'tipo' => 'subida',
-                    'clave' => "subida:{$comercio}:".$ultimo->fecha->format('Y-m'),
-                    'titulo' => "{$nombre} ha subido de ".Dinero::texto((int) $antes).' a '.Dinero::texto($importe),
-                    'detalle' => 'Son '.Dinero::texto((int) (($importe - $antes) * 12)).' más al año.',
-                    'datos' => ['comercio' => $nombre, 'antes' => (int) $antes, 'ahora' => $importe],
-                ];
-            }
         }
 
         return $avisos;

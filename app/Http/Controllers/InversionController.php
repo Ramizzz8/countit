@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Finanzas\ValorarInversiones;
-use App\Importar\LeerValores;
 use App\Models\Instrumento;
 use App\Models\Posicion;
 use App\Models\Sincronizacion;
@@ -73,6 +72,17 @@ class InversionController extends Controller
         ];
     }
 
+    /** Número escrito a la española («1.500», «0,5», «1.234,56») o con punto decimal («11.40»). */
+    private static function numero(string $v): ?float
+    {
+        $v = trim($v);
+        if (preg_match('/^\d{1,3}(\.\d{3})+(,\d+)?$/', $v) || preg_match('/^\d+(,\d+)?$/', $v)) {
+            return (float) str_replace(['.', ','], ['', '.'], $v);
+        }
+
+        return preg_match('/^\d+\.\d+$/', $v) ? (float) $v : null;
+    }
+
     /** @return array<string, mixed> */
     private function validar(Request $request): array
     {
@@ -82,10 +92,9 @@ class InversionController extends Controller
             'precio_medio' => ['required', 'string', 'max:20'],
             'fecha_compra' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
-        $numero = fn (string $v) => str_contains($v, ',') ? (float) str_replace(['.', ','], ['', '.'], $v) : (float) $v;
-        $participaciones = $numero($d['participaciones']);
-        $precio = LeerValores::importe($d['precio_medio']) !== null ? $numero($d['precio_medio']) : null;
-        if ($participaciones <= 0) {
+        $participaciones = self::numero($d['participaciones']);
+        $precio = self::numero($d['precio_medio']);
+        if (! $participaciones || $participaciones <= 0) {
             throw ValidationException::withMessages(['participaciones' => 'Escribe cuántas participaciones o acciones tienes.']);
         }
         if (! $precio || $precio <= 0) {

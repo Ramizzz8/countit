@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Finanzas\CuotaHipoteca;
+use App\Finanzas\DetectarAvisos;
 use App\Importar\LeerValores;
 use App\Models\Euribor;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,14 @@ class HipotecaController extends Controller
             'mes_revision' => ['required', 'integer', 'min:1', 'max:12'],
         ]);
         $capital = LeerValores::importe($d['capital_pendiente']);
-        $diferencial = (float) str_replace(',', '.', $d['diferencial']);
+        if (! preg_match('/^\d+([.,]\d+)?$/', trim($d['diferencial']))) {
+            throw ValidationException::withMessages(['diferencial' => 'Escribe el diferencial en puntos, por ejemplo 0,79.']);
+        }
+        $diferencial = (float) str_replace(',', '.', trim($d['diferencial']));
+        $vivienda = filled($d['valor_vivienda'] ?? null) ? LeerValores::importe($d['valor_vivienda']) : null;
+        if (filled($d['valor_vivienda'] ?? null) && ($vivienda === null || $vivienda < 0)) {
+            throw ValidationException::withMessages(['valor_vivienda' => 'Escribe el valor en euros, por ejemplo 230.000.']);
+        }
         if ($capital === null || $capital <= 0) {
             throw ValidationException::withMessages(['capital_pendiente' => 'Escribe el capital que te queda por pagar.']);
         }
@@ -45,7 +53,7 @@ class HipotecaController extends Controller
 
         $request->user()->hipoteca()->updateOrCreate([], [
             'capital_pendiente_centimos' => $capital,
-            'valor_vivienda_centimos' => filled($d['valor_vivienda'] ?? null) ? LeerValores::importe($d['valor_vivienda']) : null,
+            'valor_vivienda_centimos' => $vivienda,
             'anos_restantes' => $d['anos_restantes'],
             'diferencial' => $diferencial,
             'mes_revision' => $d['mes_revision'],
@@ -57,6 +65,7 @@ class HipotecaController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         $request->user()->hipoteca()->delete();
+        app(DetectarAvisos::class)->para($request->user()->fresh());
 
         return back()->with('exito', 'Hipoteca borrada.');
     }

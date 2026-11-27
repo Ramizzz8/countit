@@ -86,7 +86,11 @@ class ImportarMovimientos
         $errores = [];
         $celda = fn (array $f, ?int $i) => $i === null ? '' : trim((string) ($f[$i] ?? ''));
 
-        foreach (array_slice($filas, $m->filaCabecera + 1, null, true) as $i => $f) {
+        // Si la fila «de cabecera» ya trae una fecha y un importe legibles, el archivo no tiene cabecera.
+        $primera = $filas[$m->filaCabecera] ?? [];
+        $sinCabecera = LeerValores::fecha($celda($primera, $m->fecha)) !== null && $this->importe($primera, $m, $celda) !== null;
+
+        foreach (array_slice($filas, $m->filaCabecera + ($sinCabecera ? 0 : 1), null, true) as $i => $f) {
             $textoFecha = $celda($f, $m->fecha);
             $fecha = $textoFecha === '' ? null : LeerValores::fecha($textoFecha);
             $importe = $this->importe($f, $m, $celda);

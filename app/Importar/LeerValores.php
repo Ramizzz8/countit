@@ -36,6 +36,10 @@ final class LeerValores
             $t = substr($t, 0, -strlen($m[0]));
         }
         $enteros = str_replace(['.', ','], '', $t);
+        // Más de 13 cifras no es dinero, es una referencia (y desbordaría el entero).
+        if (strlen(ltrim($enteros, '0')) > 13) {
+            return null;
+        }
         $centimos = (int) $enteros * 100 + (int) str_pad($decimales, 2, '0');
 
         return $negativo ? -$centimos : $centimos;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Finanzas\DetectarAvisos;
 use App\Finanzas\Saldos;
 use App\Models\Cuenta;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,9 @@ class CuentaController extends Controller
 
     public function destroy(Cuenta $cuenta): RedirectResponse
     {
+        $u = $cuenta->user;
         $cuenta->delete();
+        app(DetectarAvisos::class)->para($u);
 
         return back()->with('exito', 'Cuenta borrada con todos sus movimientos.');
     }

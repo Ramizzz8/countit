@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CuentaController;
+use App\Http\Controllers\GastosController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\ReglaController;
@@ -23,7 +24,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('importar/confirmar', [ImportarController::class, 'confirmar'])->name('importar.confirmar');
     Route::post('importar/cancelar', [ImportarController::class, 'cancelar'])->name('importar.cancelar');
 
-    Route::patch('movimientos/{movimiento}', [MovimientoController::class, 'update'])->name('movimientos.update');
+    Route::get('movimientos/exportar', [MovimientoController::class, 'exportar'])->name('movimientos.exportar');
+    Route::resource('movimientos', MovimientoController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::get('gastos', GastosController::class)->name('gastos');
     Route::resource('reglas', ReglaController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 

@@ -113,7 +113,7 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hola@andresrami.com'),
-        'name' => env('MAIL_FROM_NAME', 'Foodit'),
+        'name' => env('MAIL_FROM_NAME', 'Countit'),
     ],
 
 ];

@@ -12,6 +12,9 @@ class TipoCambio extends Model
 
     public $timestamps = false;
 
+    /** Fechas guardadas como AAAA-MM-DD, igual que las escribe el importador. */
+    protected $dateFormat = 'Y-m-d';
+
     protected function casts(): array
     {
         return [

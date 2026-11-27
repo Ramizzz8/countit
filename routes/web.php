@@ -4,6 +4,7 @@ use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\ReglaController;
+use App\Http\Controllers\ResumenController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -14,7 +15,7 @@ Route::bind('movimiento', fn (string $id) => auth()->user()?->movimientos()->sel
 Route::bind('regla', fn (string $id) => auth()->user()?->reglas()->findOrFail($id) ?? abort(404));
 
 Route::middleware(['auth'])->group(function () {
-    Route::inertia('resumen', 'dashboard')->name('dashboard');
+    Route::get('resumen', ResumenController::class)->name('dashboard');
     Route::resource('cuentas', CuentaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['cuentas' => 'cuenta']);
 
     Route::get('importar', [ImportarController::class, 'index'])->name('importar');

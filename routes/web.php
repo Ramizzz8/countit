@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BienvenidaController;
 use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+Route::inertia('privacidad', 'privacidad')->name('privacidad');
 Route::post('demo/entrar', [DemoController::class, 'entrar'])->name('demo.entrar');
 Route::get('extracto-de-muestra.csv', [DemoController::class, 'extractoMuestra'])->name('demo.extracto');
 
@@ -21,6 +23,8 @@ Route::bind('regla', fn (string $id) => auth()->user()?->reglas()->findOrFail($i
 
 Route::middleware(['auth'])->group(function () {
     Route::get('resumen', ResumenController::class)->name('dashboard');
+    Route::get('bienvenida', [BienvenidaController::class, 'mostrar'])->name('bienvenida');
+    Route::post('bienvenida/terminar', [BienvenidaController::class, 'terminar'])->name('bienvenida.terminar');
     Route::resource('cuentas', CuentaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['cuentas' => 'cuenta']);
 
     Route::get('importar', [ImportarController::class, 'index'])->name('importar');

@@ -7,6 +7,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -45,6 +47,35 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'es_demo' => 'boolean',
+            'caduca_en' => 'datetime',
+            'bienvenida_en' => 'datetime',
         ];
+    }
+
+    public function cuentas(): HasMany
+    {
+        return $this->hasMany(Cuenta::class);
+    }
+
+    public function movimientos(): HasManyThrough
+    {
+        return $this->hasManyThrough(Movimiento::class, Cuenta::class);
+    }
+
+    /** Solo las reglas propias; las de partida tienen user_id nulo. */
+    public function reglas(): HasMany
+    {
+        return $this->hasMany(Regla::class);
+    }
+
+    public function posiciones(): HasMany
+    {
+        return $this->hasMany(Posicion::class);
+    }
+
+    public function plantillasImportacion(): HasMany
+    {
+        return $this->hasMany(PlantillaImportacion::class);
     }
 }

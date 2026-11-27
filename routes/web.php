@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CuentaController;
+use App\Http\Controllers\ImportarController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -11,6 +12,11 @@ Route::bind('cuenta', fn (string $id) => auth()->user()?->cuentas()->findOrFail(
 Route::middleware(['auth'])->group(function () {
     Route::inertia('resumen', 'dashboard')->name('dashboard');
     Route::resource('cuentas', CuentaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['cuentas' => 'cuenta']);
+
+    Route::get('importar', [ImportarController::class, 'index'])->name('importar');
+    Route::post('importar/vista-previa', [ImportarController::class, 'vistaPrevia'])->middleware('throttle:30,1')->name('importar.vista-previa');
+    Route::post('importar/confirmar', [ImportarController::class, 'confirmar'])->name('importar.confirmar');
+    Route::post('importar/cancelar', [ImportarController::class, 'cancelar'])->name('importar.cancelar');
 });
 
 require __DIR__.'/settings.php';

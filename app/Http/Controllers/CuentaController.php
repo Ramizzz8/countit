@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Finanzas\Saldos;
 use App\Models\Cuenta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Inertia\Response;
 /** Las cuentas de la persona: corriente, ahorro y tarjeta. Nunca el IBAN completo. */
 class CuentaController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, Saldos $saldos): Response
     {
         $cuentas = $request->user()->cuentas()->withCount('movimientos')->orderBy('id')->get()
             ->map(fn (Cuenta $c) => [
@@ -21,7 +22,7 @@ class CuentaController extends Controller
                 'banco' => $c->banco,
                 'ultimos4' => $c->ultimos4,
                 'movimientos' => $c->movimientos_count,
-                'saldo' => $c->saldo_inicial_centimos,
+                'saldo' => $saldos->actual($c),
             ]);
 
         return Inertia::render('cuentas', ['cuentas' => $cuentas]);

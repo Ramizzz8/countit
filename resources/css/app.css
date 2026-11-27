@@ -124,3 +124,21 @@
         font-feature-settings: 'zero' 0;
     }
 }
+
+/* Entrada de las piezas de la portada al llegar con el scroll (sin JS). Solo transform y opacidad. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .aparece {
+            animation: aparece linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+    }
+}
+
+@keyframes aparece {
+    from {
+        opacity: 0.25;
+        transform: translateY(28px);
+    }
+}

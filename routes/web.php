@@ -6,11 +6,12 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\MovimientoController;
+use App\Http\Controllers\PortadaController;
 use App\Http\Controllers\ReglaController;
 use App\Http\Controllers\ResumenController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', PortadaController::class)->name('home');
 
 Route::inertia('privacidad', 'privacidad')->name('privacidad');
 Route::post('demo/entrar', [DemoController::class, 'entrar'])->name('demo.entrar');

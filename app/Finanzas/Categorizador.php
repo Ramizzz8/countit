@@ -74,6 +74,28 @@ class Categorizador
         return mb_strlen($mejor) >= 3 ? $mejor : '';
     }
 
+    /** Solo con las reglas de partida del archivo de datos, sin base de datos (para la portada). */
+    public static function dePartida(string $normalizado): ?Categoria
+    {
+        static $reglas = null;
+        if ($reglas === null) {
+            $reglas = [];
+            foreach (require database_path('data/reglas.php') as $categoria => $textos) {
+                foreach ($textos as $t) {
+                    $reglas[$t] = Categoria::from($categoria);
+                }
+            }
+            uksort($reglas, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        }
+        foreach ($reglas as $texto => $categoria) {
+            if (self::casa((string) $texto, $normalizado)) {
+                return $categoria;
+            }
+        }
+
+        return null;
+    }
+
     public function olvidar(User $u): void
     {
         unset($this->cache[$u->id]);

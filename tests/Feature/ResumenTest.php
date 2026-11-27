@@ -80,6 +80,14 @@ it('el periodo sale de la petición', function () {
         ->and(Periodo::desde(['periodo' => 'raro'])->tipo)->toBe('mes');
 });
 
+it('el mes pasado es el periodo por defecto del panel', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-03-10 10:00'));
+
+    expect(Periodo::desde(['periodo' => 'anterior'])->toArray())->toBe(['desde' => '2026-02-01', 'hasta' => '2026-02-28', 'tipo' => 'anterior'])
+        ->and(Periodo::desde([], 'anterior')->tipo)->toBe('anterior');
+    $this->actingAs(User::factory()->create())->get('/resumen')->assertInertia(fn ($p) => $p->where('periodo.tipo', 'anterior'));
+});
+
 it('el resumen se abre con datos y sin ellos', function () {
     $u = User::factory()->create();
     $this->actingAs($u)->get('/resumen')->assertOk()->assertInertia(fn ($p) => $p->component('resumen')->where('vacio', true));

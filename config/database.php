@@ -38,10 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            'busy_timeout' => 5000,
+            'journal_mode' => env('DB_JOURNAL_MODE'),
             'synchronous' => null,
             'transaction_mode' => 'DEFERRED',
+            // Los temporales de SQLite (consultas grandes, como crear la cuenta de ejemplo) en memoria, no en disco.
+            'pragmas' => ['temp_store' => 'MEMORY'],
         ],
 
         'mysql' => [

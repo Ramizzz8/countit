@@ -54,7 +54,7 @@ export function Sankey({
                 {
                     type: 'sankey',
                     left: 8,
-                    right: 150,
+                    right: 200,
                     top: 8,
                     bottom: 8,
                     nodeWidth: 10,
@@ -93,6 +93,7 @@ export function Sankey({
                             `${p.name}  {v|${ejeEuros(Number(p.value))}}`,
                         rich: {
                             v: {
+                                padding: [0, 0, 0, 6],
                                 color: COLOR.gris,
                                 fontFamily: MONO,
                                 fontSize: 11,

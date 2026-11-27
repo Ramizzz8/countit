@@ -40,6 +40,7 @@ const TIPOS: Record<string, string> = {
 };
 const nombrePeriodo = (p: Periodo) =>
     ({
+        anterior: 'Mes pasado',
         mes: 'Este mes',
         trimestre: 'Últimos 3 meses',
         ano: 'Últimos 12 meses',
@@ -108,13 +109,19 @@ export default function Resumen(p: Props) {
                             <Cifra centimos={p.gastoMes.actual} />
                         </p>
                         {p.gastoMes.meses > 0 && (
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                Media de los {p.gastoMes.meses} meses
-                                anteriores:{' '}
-                                <Cifra centimos={p.gastoMes.media} />
-                                {' · '}
-                                <Cifra centimos={diferencia} signo />
-                            </p>
+                            <>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Media de los {p.gastoMes.meses} meses
+                                    anteriores:{' '}
+                                    <Cifra centimos={p.gastoMes.media} />
+                                </p>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    <Cifra centimos={Math.abs(diferencia)} />{' '}
+                                    {diferencia > 0
+                                        ? 'más que la media'
+                                        : 'menos que la media, de momento'}
+                                </p>
+                            </>
                         )}
                     </Tarjeta>
                 </aside>

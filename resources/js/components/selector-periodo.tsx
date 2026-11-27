@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 export type Periodo = { desde: string; hasta: string; tipo: string };
 
 const OPCIONES = [
+    { tipo: 'anterior', texto: 'Mes pasado' },
     { tipo: 'mes', texto: 'Este mes' },
     { tipo: 'trimestre', texto: '3 meses' },
     { tipo: 'ano', texto: '12 meses' },

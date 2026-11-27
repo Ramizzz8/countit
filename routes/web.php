@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CuentaController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\MovimientoController;
@@ -9,6 +10,9 @@ use App\Http\Controllers\ResumenController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::post('demo/entrar', [DemoController::class, 'entrar'])->name('demo.entrar');
+Route::get('extracto-de-muestra.csv', [DemoController::class, 'extractoMuestra'])->name('demo.extracto');
 
 // Cada recurso solo existe para su dueña: los ids ajenos (y las reglas de partida) dan 404.
 Route::bind('cuenta', fn (string $id) => auth()->user()?->cuentas()->findOrFail($id) ?? abort(404));

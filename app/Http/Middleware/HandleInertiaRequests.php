@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'demo' => fn () => $request->user()?->es_demo ? ['caduca_en' => $request->user()->caduca_en?->toIso8601String()] : null,
             'flash' => fn () => ['exito' => $request->session()->get('exito'), 'aviso' => $request->session()->get('aviso'), 'sugerencia' => $request->session()->get('sugerencia')],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

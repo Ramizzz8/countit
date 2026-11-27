@@ -126,5 +126,5 @@ export default function Register({ passwordRules }: Props) {
 Register.layout = {
     title: 'Crea tu cuenta',
     description:
-        'Después te haremos cuatro preguntas para proponerte tu primera semana.',
+        'Después creas tu primera cuenta y subes el extracto de tu banco.',
 };

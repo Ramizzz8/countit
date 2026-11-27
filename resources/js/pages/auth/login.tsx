@@ -31,20 +31,20 @@ export default function Login({
             <PasskeyVerify />
 
             {demo && (
-                <div className="mb-6 rounded-xl border bg-muted/40 p-4 text-center">
+                <div className="mb-6 rounded-md bg-card p-4 text-center">
                     <p className="font-medium">
                         ¿Solo quieres echar un vistazo?
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Abre una cuenta de ejemplo con una semana ya
-                        planificada. Es solo para ti y se borra en 24 horas.
+                        Abre la cuenta de ejemplo de Marta, con un año de
+                        movimientos. Es solo para ti y se borra en 24 horas.
                     </p>
                     <Button
                         type="button"
                         className="mt-3 w-full"
                         onClick={() => router.post('/demo/entrar')}
                     >
-                        Ver un ejemplo
+                        Probar la cuenta de ejemplo
                     </Button>
                 </div>
             )}

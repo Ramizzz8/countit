@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Demo;
+
+use App\Importar\AdivinarColumnas;
+use App\Importar\ImportarMovimientos;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/** Crea la copia temporal de la cuenta de ejemplo para un visitante: Marta, con un año de movimientos. */
+class CrearCuentaDemo
+{
+    public const HORAS = 24;
+
+    public const CUENTAS = [
+        'corriente' => ['nombre' => 'Cuenta nómina', 'tipo' => 'corriente', 'banco' => 'BBVA', 'ultimos4' => '4821'],
+        'ahorro' => ['nombre' => 'Ahorro', 'tipo' => 'ahorro', 'banco' => 'BBVA', 'ultimos4' => null],
+        'tarjeta' => ['nombre' => 'Tarjeta de crédito', 'tipo' => 'tarjeta', 'banco' => 'BBVA', 'ultimos4' => '7730'],
+    ];
+
+    public function __construct(private GenerarAnoDemo $generar, private ImportarMovimientos $importar, private AdivinarColumnas $adivinar) {}
+
+    public function ejecutar(string $ip): User
+    {
+        return DB::transaction(function () {
+            $u = new User([
+                'name' => 'Marta',
+                'email' => 'demo-'.Str::uuid().'@countit.test',
+                'password' => Str::random(40),
+            ]);
+            $u->forceFill(['es_demo' => true, 'caduca_en' => now()->addHours(self::HORAS), 'email_verified_at' => now(), 'bienvenida_en' => now()])->save();
+
+            $movs = $this->generar->movimientos(CarbonImmutable::today());
+            foreach (self::CUENTAS as $clave => $datos) {
+                $cuenta = $u->cuentas()->create($datos);
+                $filas = self::filas($movs[$clave]);
+                $this->importar->ejecutar($cuenta, $filas, $this->adivinar->adivinar($filas), "extracto-{$clave}.csv");
+            }
+
+            return $u;
+        });
+    }
+
+    /**
+     * Los movimientos generados como filas de un extracto bancario.
+     *
+     * @param  list<array{fecha: string, concepto: string, importe: int, saldo: int}>  $movs
+     * @return list<list<string>>
+     */
+    public static function filas(array $movs): array
+    {
+        $filas = [['Fecha', 'Concepto', 'Importe', 'Saldo']];
+        foreach ($movs as $m) {
+            $filas[] = [
+                CarbonImmutable::parse($m['fecha'])->format('d/m/Y'),
+                $m['concepto'],
+                number_format($m['importe'] / 100, 2, ',', '.'),
+                number_format($m['saldo'] / 100, 2, ',', '.'),
+            ];
+        }
+
+        return $filas;
+    }
+}

@@ -8,20 +8,21 @@ use Illuminate\Http\Request;
 /** El periodo que mira el panel: este mes, los últimos 3 o 12 meses, o unas fechas a mano. */
 final readonly class Periodo
 {
-    public const TIPOS = ['mes', 'trimestre', 'ano', 'personalizado'];
+    public const TIPOS = ['mes', 'anterior', 'trimestre', 'ano', 'personalizado'];
 
     public function __construct(public CarbonImmutable $desde, public CarbonImmutable $hasta, public string $tipo) {}
 
-    public static function desdePeticion(Request $r): self
+    /** Por defecto, el mes pasado: el mes en curso aún no tiene la nómina y saldría en déficit. */
+    public static function desdePeticion(Request $r, string $porDefecto = 'anterior'): self
     {
-        return self::desde($r->only(['periodo', 'desde', 'hasta']));
+        return self::desde($r->only(['periodo', 'desde', 'hasta']), $porDefecto);
     }
 
     /** @param  array<string, mixed>  $p */
-    public static function desde(array $p): self
+    public static function desde(array $p, string $porDefecto = 'mes'): self
     {
         $hoy = CarbonImmutable::today();
-        $tipo = in_array($p['periodo'] ?? null, self::TIPOS, true) ? $p['periodo'] : 'mes';
+        $tipo = in_array($p['periodo'] ?? null, self::TIPOS, true) ? $p['periodo'] : $porDefecto;
         $finMes = $hoy->endOfMonth()->startOfDay();
 
         if ($tipo === 'personalizado') {
@@ -34,6 +35,7 @@ final readonly class Periodo
         }
 
         return match ($tipo) {
+            'anterior' => new self($hoy->subMonthNoOverflow()->startOfMonth(), $hoy->subMonthNoOverflow()->endOfMonth()->startOfDay(), $tipo),
             'trimestre' => new self($hoy->subMonthsNoOverflow(2)->startOfMonth(), $finMes, $tipo),
             'ano' => new self($hoy->subMonthsNoOverflow(11)->startOfMonth(), $finMes, $tipo),
             default => new self($hoy->startOfMonth(), $finMes, 'mes'),

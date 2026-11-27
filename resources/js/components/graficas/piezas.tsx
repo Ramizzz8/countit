@@ -261,22 +261,26 @@ export function Calendario({
                     {
                         min: 0,
                         max: tope * 0.25,
-                        label: 'Poco',
+                        label: `< ${ejeEuros(tope * 0.25)}`,
                         color: SECUENCIAL[1],
                     },
                     {
                         min: tope * 0.25,
                         max: tope * 0.5,
-                        label: '',
+                        label: `${ejeEuros(tope * 0.25)} – ${ejeEuros(tope * 0.5)}`,
                         color: SECUENCIAL[2],
                     },
                     {
                         min: tope * 0.5,
                         max: tope,
-                        label: '',
+                        label: `${ejeEuros(tope * 0.5)} – ${ejeEuros(tope)}`,
                         color: SECUENCIAL[3],
                     },
-                    { min: tope, label: 'Mucho', color: SECUENCIAL[4] },
+                    {
+                        min: tope,
+                        label: `> ${ejeEuros(tope)}`,
+                        color: SECUENCIAL[4],
+                    },
                 ],
             },
             calendar: {

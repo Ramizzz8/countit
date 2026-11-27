@@ -38,9 +38,9 @@ export function Tarjeta({
 }) {
     return (
         <section
-            className={`rounded-md bg-card p-5 shadow-[0_12px_28px_rgba(0,0,0,.2)] ${className}`}
+            className={`min-w-0 rounded-md bg-card p-4 shadow-[0_12px_28px_rgba(0,0,0,.2)] sm:p-5 ${className}`}
         >
-            <header className="mb-4 flex items-baseline justify-between gap-3">
+            <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <h2 className="text-base font-semibold">{titulo}</h2>
                 {nota && (
                     <span className="text-xs text-muted-foreground">

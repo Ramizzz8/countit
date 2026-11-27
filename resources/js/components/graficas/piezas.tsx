@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Grafica } from './grafica';
 import {
     CATEGORICA,
@@ -8,6 +8,25 @@ import {
     ejeEuros,
     textoEuros,
 } from './tema';
+
+/** Pantalla estrecha: las gráficas quitan texto para que no se encime. */
+function useEstrecho() {
+    const consulta = '(max-width: 640px)';
+    const [estrecho, setEstrecho] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            window.matchMedia(consulta).matches,
+    );
+    useEffect(() => {
+        const m = window.matchMedia(consulta);
+        const cambiar = () => setEstrecho(m.matches);
+        m.addEventListener('change', cambiar);
+
+        return () => m.removeEventListener('change', cambiar);
+    }, []);
+
+    return estrecho;
+}
 
 type Tip = { name?: string; value?: unknown; data?: unknown; marker?: string };
 
@@ -35,6 +54,7 @@ export function Sankey({
     enlaces: { origen: string; destino: string; valor: number }[];
     alto?: number;
 }) {
+    const estrecho = useEstrecho();
     const opcion = useMemo(
         () => ({
             tooltip: {
@@ -53,8 +73,8 @@ export function Sankey({
             series: [
                 {
                     type: 'sankey',
-                    left: 8,
-                    right: 200,
+                    left: 2,
+                    right: estrecho ? 118 : 200,
                     top: 8,
                     bottom: 8,
                     nodeWidth: 10,
@@ -64,6 +84,9 @@ export function Sankey({
                     emphasis: { focus: 'adjacency' },
                     data: nodos.map((n) => ({
                         name: n.nombre,
+                        label: {
+                            show: !(estrecho && n.nombre === 'Ingresos'),
+                        },
                         itemStyle: {
                             color:
                                 n.nombre === 'Ahorro'
@@ -88,9 +111,13 @@ export function Sankey({
                     },
                     label: {
                         color: COLOR.tinta,
-                        fontSize: 12,
+                        fontSize: estrecho ? 10 : 12,
                         formatter: (p: Tip) =>
-                            `${p.name}  {v|${ejeEuros(Number(p.value))}}`,
+                            estrecho
+                                ? `${p.name}`
+                                : `${p.name}  {v|${ejeEuros(Number(p.value))}}`,
+                        width: estrecho ? 108 : undefined,
+                        overflow: 'truncate',
                         rich: {
                             v: {
                                 padding: [0, 0, 0, 6],
@@ -103,7 +130,7 @@ export function Sankey({
                 },
             ],
         }),
-        [nodos, enlaces],
+        [nodos, enlaces, estrecho],
     );
 
     return (
@@ -188,8 +215,10 @@ export function Treemap({
                     roam: false,
                     nodeClick: false,
                     breadcrumb: { show: false },
-                    width: '100%',
-                    height: '100%',
+                    left: 0,
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
                     itemStyle: {
                         borderColor: COLOR.superficie,
                         borderWidth: 2,
@@ -349,8 +378,8 @@ export function BarrasMes({
 }) {
     const opcion = useMemo(
         () => ({
-            grid: { left: 64, right: 8, top: 40, bottom: 28 },
-            legend: { top: 0, left: 0 },
+            grid: { left: 72, right: 8, top: 40, bottom: 28 },
+            legend: { type: 'scroll', top: 0, left: 0, right: 0 },
             tooltip: {
                 trigger: 'axis',
                 axisPointer: {
@@ -490,7 +519,7 @@ export function Lineas({
         const fmt = unidad === 'pct' ? porcentaje : textoEuros;
         return {
             grid: { left: 64, right: 16, top: 40, bottom: 28 },
-            legend: { top: 0, left: 0 },
+            legend: { type: 'scroll', top: 0, left: 0, right: 0 },
             tooltip: {
                 trigger: 'axis',
                 valueFormatter: (v: number) => fmt(v),

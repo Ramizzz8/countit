@@ -4,7 +4,7 @@ import { EstadoVacio, Tarjeta } from '@/components/estado-vacio';
 import { AreaPatrimonio, Sankey } from '@/components/graficas/piezas';
 import { SelectorPeriodo } from '@/components/selector-periodo';
 import type { Periodo } from '@/components/selector-periodo';
-import { fecha } from '@/lib/dinero';
+import { fecha, sinPartir } from '@/lib/dinero';
 
 type Props = {
     vacio: boolean;
@@ -65,7 +65,16 @@ export default function Resumen(p: Props) {
     return (
         <>
             <Head title="Resumen" />
-            <div className="grid gap-6 p-4 md:p-6 xl:grid-cols-[306px_1fr]">
+            <div className="grid grid-cols-1 items-start gap-6 p-4 md:p-6 xl:grid-cols-[306px_minmax(0,1fr)]">
+                <div className="xl:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h1 className="text-[26px] font-semibold tracking-tight">
+                            Resumen
+                        </h1>
+                        <SelectorPeriodo periodo={p.periodo} />
+                    </div>
+                </div>
+
                 <aside className="space-y-6">
                     <Tarjeta titulo="Patrimonio neto" nota="hoy">
                         <p className="cifra text-3xl font-semibold">
@@ -132,10 +141,10 @@ export default function Resumen(p: Props) {
                                 {p.avisos.map((a) => (
                                     <li key={a.id}>
                                         <p className="font-medium">
-                                            {a.titulo}
+                                            {sinPartir(a.titulo)}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
-                                            {a.detalle}
+                                            {sinPartir(a.detalle)}
                                         </p>
                                     </li>
                                 ))}
@@ -151,13 +160,6 @@ export default function Resumen(p: Props) {
                 </aside>
 
                 <div className="min-w-0 space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h1 className="text-[26px] font-semibold tracking-tight">
-                            Resumen
-                        </h1>
-                        <SelectorPeriodo periodo={p.periodo} />
-                    </div>
-
                     <Tarjeta
                         titulo="A dónde ha ido tu dinero"
                         nota={nombrePeriodo(p.periodo)}
@@ -200,54 +202,47 @@ export default function Resumen(p: Props) {
                         )}
                     </Tarjeta>
 
-                    <div className="grid gap-6 2xl:grid-cols-[1fr_420px]">
-                        <Tarjeta
-                            titulo="Patrimonio neto"
-                            nota="últimos 12 meses"
-                        >
-                            <AreaPatrimonio serie={p.patrimonio.serie} />
-                        </Tarjeta>
-                        <Tarjeta titulo="Últimos movimientos">
-                            <ul className="divide-y divide-border/60 text-sm">
-                                {p.ultimos.map((m) => (
-                                    <li
-                                        key={m.id}
-                                        className="flex items-baseline justify-between gap-3 py-2"
-                                    >
-                                        <span className="min-w-0">
-                                            <span className="block truncate">
-                                                {m.concepto}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {m.categoria}
-                                            </span>
-                                        </span>
-                                        <span className="text-right">
-                                            <Cifra
-                                                centimos={m.importe}
-                                                signo
-                                                className={
-                                                    m.importe > 0
-                                                        ? 'text-positive'
-                                                        : ''
-                                                }
-                                            />
-                                            <span className="cifra block text-xs text-muted-foreground">
-                                                {fecha(m.fecha)}
-                                            </span>
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link
-                                href="/movimientos"
-                                className="mt-3 inline-block text-xs text-muted-foreground underline"
-                            >
-                                Ver todos
-                            </Link>
-                        </Tarjeta>
-                    </div>
+                    <Tarjeta titulo="Patrimonio neto" nota="últimos 12 meses">
+                        <AreaPatrimonio serie={p.patrimonio.serie} />
+                    </Tarjeta>
                 </div>
+                <Tarjeta titulo="Últimos movimientos" className="xl:col-span-2">
+                    <ul className="grid text-sm md:grid-cols-2 md:gap-x-10">
+                        {p.ultimos.map((m) => (
+                            <li
+                                key={m.id}
+                                className="flex items-baseline justify-between gap-3 border-b border-border/60 py-2"
+                            >
+                                <span className="min-w-0">
+                                    <span className="block truncate">
+                                        {m.concepto}
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {m.categoria}
+                                    </span>
+                                </span>
+                                <span className="text-right">
+                                    <Cifra
+                                        centimos={m.importe}
+                                        signo
+                                        className={
+                                            m.importe > 0 ? 'text-positive' : ''
+                                        }
+                                    />
+                                    <span className="cifra block text-xs text-muted-foreground">
+                                        {fecha(m.fecha)}
+                                    </span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    <Link
+                        href="/movimientos"
+                        className="mt-3 inline-block text-xs text-muted-foreground underline"
+                    >
+                        Ver todos
+                    </Link>
+                </Tarjeta>
             </div>
         </>
     );

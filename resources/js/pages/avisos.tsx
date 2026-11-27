@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { Cifra } from '@/components/cifra';
 import { EstadoVacio, Tarjeta } from '@/components/estado-vacio';
-import { fecha } from '@/lib/dinero';
+import { fecha, sinPartir } from '@/lib/dinero';
 
 type Aviso = {
     id: number;
@@ -78,10 +78,10 @@ export default function Avisos({
                                                 {ETIQUETA[a.tipo]}
                                             </p>
                                             <p className="mt-0.5 font-medium">
-                                                {a.titulo}
+                                                {sinPartir(a.titulo)}
                                             </p>
                                             <p className="mt-0.5 text-sm text-muted-foreground">
-                                                {a.detalle}
+                                                {sinPartir(a.detalle)}
                                             </p>
                                         </div>
                                         <button
@@ -120,7 +120,7 @@ export default function Avisos({
                                     <th className="py-2 text-right font-normal">
                                         Al mes
                                     </th>
-                                    <th className="py-2 text-right font-normal">
+                                    <th className="hidden py-2 text-right font-normal sm:table-cell">
                                         Al año
                                     </th>
                                     <th className="py-2 text-right font-normal">
@@ -139,7 +139,7 @@ export default function Avisos({
                                         <td className="text-right">
                                             <Cifra centimos={s.al_mes} />
                                         </td>
-                                        <td className="text-right text-muted-foreground">
+                                        <td className="hidden text-right text-muted-foreground sm:table-cell">
                                             <Cifra centimos={s.al_ano} />
                                         </td>
                                         <td className="cifra text-right text-muted-foreground">

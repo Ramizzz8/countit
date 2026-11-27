@@ -33,8 +33,6 @@ export default function Login({
         <>
             <Head title="Entrar" />
 
-            <PasskeyVerify />
-
             {demo && (
                 <div className="mb-6 rounded-md bg-card p-4 text-center">
                     <p className="font-medium">
@@ -65,6 +63,8 @@ export default function Login({
                     <InputError message={errorDemo} className="mt-2" />
                 </div>
             )}
+
+            <PasskeyVerify />
 
             <Form
                 {...store.form()}

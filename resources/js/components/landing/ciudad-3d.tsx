@@ -46,7 +46,7 @@ export default function Ciudad3D({
         renderer.domElement.style.display = 'block';
 
         const escena = new THREE.Scene();
-        const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+        const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
         camara.position.set(0.6, 6.6, 18.5);
         camara.lookAt(0.6, 2.3, 0);
 
@@ -59,8 +59,7 @@ export default function Ciudad3D({
         escena.add(contra);
 
         const ciudad = new THREE.Group();
-        // Desplazada a la derecha: a la izquierda del escenario va la lectura del mes.
-        ciudad.position.set(1.3, 0, 0);
+        ciudad.position.set(0, 0, 0);
         escena.add(ciudad);
 
         const suelo = new THREE.GridHelper(22, 22, 0x2a2a2e, 0x1f1f23);
@@ -138,6 +137,11 @@ export default function Ciudad3D({
             renderer.domElement.style.width = `${width}px`;
             renderer.domElement.style.height = `${height}px`;
             camara.aspect = width / Math.max(height, 1);
+            // La cámara se aleja lo justo para que quepan las 12 columnas a lo ancho y la más alta a lo alto.
+            const tan = Math.tan(((camara.fov / 2) * Math.PI) / 180);
+            const d = Math.max(6.8 / (tan * camara.aspect), 4.2 / tan);
+            camara.position.set(0, 2.4 + d * 0.26, d);
+            camara.lookAt(0, 2.4, 0);
             camara.updateProjectionMatrix();
         };
         medir();

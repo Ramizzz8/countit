@@ -166,16 +166,23 @@ function Subir({
                 <Label htmlFor="archivo">
                     Extracto (CSV o Excel, hasta 5 MB)
                 </Label>
-                <input
-                    id="archivo"
-                    type="file"
-                    accept=".csv,.txt,.xlsx"
-                    onChange={(e) =>
-                        form.setData('archivo', e.target.files?.[0] ?? null)
-                    }
-                    className="text-sm file:mr-3 file:rounded-md file:border file:bg-transparent file:px-3 file:py-1.5"
-                    required
-                />
+                <label className="flex h-9 cursor-pointer items-center gap-3 rounded-md border px-1 text-sm focus-within:ring-2 focus-within:ring-ring">
+                    <span className="rounded bg-secondary px-3 py-1 font-medium">
+                        Elegir archivo
+                    </span>
+                    <span className="min-w-0 truncate text-muted-foreground">
+                        {form.data.archivo?.name ?? 'Ningún archivo elegido'}
+                    </span>
+                    <input
+                        id="archivo"
+                        type="file"
+                        accept=".csv,.txt,.xlsx"
+                        onChange={(e) =>
+                            form.setData('archivo', e.target.files?.[0] ?? null)
+                        }
+                        className="sr-only"
+                    />
+                </label>
                 <InputError message={form.errors.archivo} />
             </div>
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">

@@ -50,6 +50,8 @@ export default function Movimientos({
 }) {
     const [f, setF] = useState<Filtros>(filtros);
     const [nuevo, setNuevo] = useState(false);
+    // En móvil los filtros se pliegan: solo se ve el buscador hasta pedirlos.
+    const [masFiltros, setMasFiltros] = useState(false);
     const sugerencia = (
         usePage().props as { flash?: { sugerencia?: Sugerencia | null } }
     ).flash?.sugerencia;
@@ -147,79 +149,146 @@ export default function Movimientos({
                     />
                 )}
 
-                <form
-                    onSubmit={filtrar}
-                    className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto_auto_auto_auto_auto]"
-                >
+                <form onSubmit={filtrar} className="flex flex-wrap gap-2">
                     <Input
                         type="search"
                         placeholder="Buscar en el concepto"
                         aria-label="Buscar en el concepto"
                         value={f.q ?? ''}
                         onChange={(e) => setF({ ...f, q: e.target.value })}
+                        className="min-w-0 flex-1 basis-56"
                     />
-                    <select
-                        aria-label="Cuenta"
-                        value={f.cuenta ?? ''}
-                        onChange={(e) => setF({ ...f, cuenta: e.target.value })}
-                        className="h-9 rounded-md border bg-transparent px-2 text-sm"
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="md:hidden"
+                        aria-expanded={masFiltros}
+                        onClick={() => setMasFiltros(!masFiltros)}
                     >
-                        <option value="">Todas las cuentas</option>
-                        {cuentas.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.nombre}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        aria-label="Categoría"
-                        value={f.categoria ?? ''}
-                        onChange={(e) =>
-                            setF({ ...f, categoria: e.target.value })
+                        Filtros
+                    </Button>
+                    <div
+                        className={`${masFiltros ? 'grid' : 'hidden'} w-full grid-cols-2 gap-2 md:contents`}
+                    >
+                        <select
+                            aria-label="Cuenta"
+                            value={f.cuenta ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, cuenta: e.target.value })
+                            }
+                            className="col-span-2 h-9 min-w-0 rounded-md border bg-background px-2 text-sm"
+                        >
+                            <option value="">Todas las cuentas</option>
+                            {cuentas.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.nombre}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label="Categoría"
+                            value={f.categoria ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, categoria: e.target.value })
+                            }
+                            className="col-span-2 h-9 min-w-0 rounded-md border bg-background px-2 text-sm"
+                        >
+                            <option value="">Todas las categorías</option>
+                            {categorias.map((c) => (
+                                <option key={c.valor} value={c.valor}>
+                                    {c.etiqueta}
+                                </option>
+                            ))}
+                        </select>
+                        <Input
+                            type="date"
+                            aria-label="Desde"
+                            value={f.desde ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, desde: e.target.value })
+                            }
+                            className="cifra min-w-0 md:w-40"
+                        />
+                        <Input
+                            type="date"
+                            aria-label="Hasta"
+                            value={f.hasta ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, hasta: e.target.value })
+                            }
+                            className="cifra min-w-0 md:w-40"
+                        />
+                        <Input
+                            inputMode="decimal"
+                            placeholder="Gasto mín. €"
+                            aria-label="Gasto mínimo en euros"
+                            value={f.min ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, min: e.target.value })
+                            }
+                            className="cifra min-w-0 md:w-32"
+                        />
+                        <Input
+                            inputMode="decimal"
+                            placeholder="Gasto máx. €"
+                            aria-label="Gasto máximo en euros"
+                            value={f.max ?? ''}
+                            onChange={(e) =>
+                                setF({ ...f, max: e.target.value })
+                            }
+                            className="cifra min-w-0 md:w-32"
+                        />
+                    </div>
+                    <Button
+                        type="submit"
+                        className={
+                            masFiltros
+                                ? 'w-full md:w-auto'
+                                : 'hidden md:inline-flex'
                         }
-                        className="h-9 rounded-md border bg-transparent px-2 text-sm"
                     >
-                        <option value="">Todas las categorías</option>
-                        {categorias.map((c) => (
-                            <option key={c.valor} value={c.valor}>
-                                {c.etiqueta}
-                            </option>
-                        ))}
-                    </select>
-                    <Input
-                        type="date"
-                        aria-label="Desde"
-                        value={f.desde ?? ''}
-                        onChange={(e) => setF({ ...f, desde: e.target.value })}
-                        className="cifra"
-                    />
-                    <Input
-                        type="date"
-                        aria-label="Hasta"
-                        value={f.hasta ?? ''}
-                        onChange={(e) => setF({ ...f, hasta: e.target.value })}
-                        className="cifra"
-                    />
-                    <Input
-                        inputMode="decimal"
-                        placeholder="Gasto mín. €"
-                        aria-label="Gasto mínimo en euros"
-                        value={f.min ?? ''}
-                        onChange={(e) => setF({ ...f, min: e.target.value })}
-                        className="cifra w-28"
-                    />
-                    <Input
-                        inputMode="decimal"
-                        placeholder="Gasto máx. €"
-                        aria-label="Gasto máximo en euros"
-                        value={f.max ?? ''}
-                        onChange={(e) => setF({ ...f, max: e.target.value })}
-                        className="cifra w-28"
-                    />
-                    <Button type="submit">Filtrar</Button>
+                        Filtrar
+                    </Button>
                 </form>
 
-                <div className="overflow-x-auto rounded-md bg-card">
+                <ul className="divide-y divide-border/60 rounded-md bg-card md:hidden">
+                    {movimientos.data.map((m) => (
+                        <li key={m.id} className="space-y-2 px-4 py-3 text-sm">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="break-words">{m.concepto}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        <span className="cifra">
+                                            {fecha(m.fecha)}
+                                        </span>{' '}
+                                        · {m.cuenta}
+                                    </p>
+                                </div>
+                                <Cifra
+                                    centimos={m.importe}
+                                    signo
+                                    className={
+                                        m.importe > 0 ? 'text-positive' : ''
+                                    }
+                                />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <SelectorCategoria
+                                    m={m}
+                                    categorias={categorias}
+                                />
+                                <BotonBorrar m={m} />
+                            </div>
+                        </li>
+                    ))}
+                    {movimientos.data.length === 0 && (
+                        <li className="p-4 text-sm text-muted-foreground">
+                            Ningún movimiento con estos filtros.
+                        </li>
+                    )}
+                </ul>
+
+                <div className="hidden overflow-x-auto rounded-md bg-card md:block">
                     <table className="w-full text-sm">
                         <thead className="text-left text-xs text-muted-foreground">
                             <tr className="border-b">
@@ -256,33 +325,10 @@ export default function Movimientos({
                                         </span>
                                     </td>
                                     <td className="px-4">
-                                        <select
-                                            aria-label={`Categoría de ${m.concepto}`}
-                                            value={m.categoria}
-                                            onChange={(e) =>
-                                                router.patch(
-                                                    `/movimientos/${m.id}`,
-                                                    {
-                                                        categoria:
-                                                            e.target.value,
-                                                    },
-                                                    {
-                                                        preserveScroll: true,
-                                                        preserveState: true,
-                                                    },
-                                                )
-                                            }
-                                            className={`h-8 max-w-56 rounded-md border bg-transparent px-2 text-sm ${m.categoria === 'sin_categoria' ? 'border-warning/60 text-warning' : ''}`}
-                                        >
-                                            {categorias.map((c) => (
-                                                <option
-                                                    key={c.valor}
-                                                    value={c.valor}
-                                                >
-                                                    {c.etiqueta}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        <SelectorCategoria
+                                            m={m}
+                                            categorias={categorias}
+                                        />
                                     </td>
                                     <td className="px-4 text-right">
                                         <Cifra
@@ -296,27 +342,7 @@ export default function Movimientos({
                                         />
                                     </td>
                                     <td className="pr-2">
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label={`Borrar ${m.concepto}`}
-                                            onClick={() => {
-                                                if (
-                                                    confirm(
-                                                        `¿Borrar «${m.concepto}»?`,
-                                                    )
-                                                ) {
-                                                    router.delete(
-                                                        `/movimientos/${m.id}`,
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            <Trash2 className="size-4" />
-                                        </Button>
+                                        <BotonBorrar m={m} />
                                     </td>
                                 </tr>
                             ))}
@@ -356,6 +382,55 @@ export default function Movimientos({
                 </nav>
             </div>
         </>
+    );
+}
+
+function SelectorCategoria({
+    m,
+    categorias,
+}: {
+    m: Movimiento;
+    categorias: Opcion[];
+}) {
+    return (
+        <select
+            aria-label={`Categoría de ${m.concepto}`}
+            value={m.categoria}
+            onChange={(e) =>
+                router.patch(
+                    `/movimientos/${m.id}`,
+                    { categoria: e.target.value },
+                    { preserveScroll: true, preserveState: true },
+                )
+            }
+            className={`h-8 w-full max-w-56 min-w-0 rounded-md border bg-card px-2 text-sm ${m.categoria === 'sin_categoria' ? 'border-warning/60 text-warning' : ''}`}
+        >
+            {categorias.map((c) => (
+                <option key={c.valor} value={c.valor}>
+                    {c.etiqueta}
+                </option>
+            ))}
+        </select>
+    );
+}
+
+function BotonBorrar({ m }: { m: Movimiento }) {
+    return (
+        <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto shrink-0"
+            aria-label={`Borrar ${m.concepto}`}
+            onClick={() => {
+                if (confirm(`¿Borrar «${m.concepto}»?`)) {
+                    router.delete(`/movimientos/${m.id}`, {
+                        preserveScroll: true,
+                    });
+                }
+            }}
+        >
+            <Trash2 className="size-4" />
+        </Button>
     );
 }
 

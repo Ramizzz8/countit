@@ -21,3 +21,8 @@ const fechaCorta = new Intl.DateTimeFormat('es-ES', {
 export function fecha(iso: string): string {
     return fechaCorta.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
 }
+
+/** En una frase, que «780,00 €» no se parta entre dos líneas. */
+export function sinPartir(texto: string): string {
+    return texto.replace(/ €/g, '\u00a0€');
+}

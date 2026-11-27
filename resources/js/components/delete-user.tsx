@@ -24,13 +24,13 @@ export default function DeleteUser() {
             <Heading
                 variant="small"
                 title="Eliminar cuenta"
-                description="Delete your account and all of its resources"
+                description="Borra tu cuenta y todos sus datos"
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
+            <div className="space-y-4 rounded-md border border-negative/30 bg-negative/10 p-4">
+                <div className="relative space-y-0.5 text-foreground">
+                    <p className="font-medium">Atención</p>
                     <p className="text-sm">
-                        Please proceed with caution, this cannot be undone.
+                        Hazlo con cuidado: no se puede deshacer.
                     </p>
                 </div>
 
@@ -45,13 +45,12 @@ export default function DeleteUser() {
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>
-                            Are you sure you want to delete your account?
+                            ¿Seguro que quieres borrar tu cuenta?
                         </DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            Se borrarán para siempre tus cuentas, movimientos,
+                            reglas e inversiones. Escribe tu contraseña para
+                            confirmarlo.
                         </DialogDescription>
 
                         <Form

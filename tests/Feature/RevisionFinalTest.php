@@ -163,4 +163,7 @@ it('los ajustes del perfil no tienen textos en inglés', function () {
     $tsx = file_get_contents(resource_path('js/pages/settings/profile.tsx'));
 
     expect($tsx)->not->toContain('Your email address')->not->toContain('Click here')->not->toContain('A new verification');
+
+    $borrar = file_get_contents(resource_path('js/components/delete-user.tsx'));
+    expect($borrar)->not->toContain('Delete your account')->not->toContain('Warning')->not->toContain('Are you sure');
 });

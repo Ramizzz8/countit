@@ -126,10 +126,12 @@ export default function Welcome(p: Props) {
                     </nav>
                 </header>
 
-                {/* Portada: el titular y, en el escenario, la ciudad del año de Marta con su lectura. */}
-                <section className="relative overflow-hidden">
-                    <div className={`${MARGEN} pt-10 md:pt-16`}>
-                        <h1 className="max-w-[12ch] text-[clamp(44px,5.4vw,80px)] leading-[1.02] font-semibold tracking-tight">
+                {/* Portada: el titular a un lado y, al otro, el escenario con la lectura del mes arriba y la ciudad debajo. */}
+                <section
+                    className={`${MARGEN} grid gap-10 pt-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pt-4`}
+                >
+                    <div className="lg:col-span-5">
+                        <h1 className="max-w-[12ch] text-[clamp(44px,4.8vw,76px)] leading-[1.02] font-semibold tracking-tight">
                             Tu dinero, por fin legible.
                         </h1>
                         <p className="mt-6 max-w-[40ch] text-lg text-muted-foreground">
@@ -155,14 +157,80 @@ export default function Welcome(p: Props) {
                         </div>
                     </div>
 
-                    <div className="relative mt-12 md:-mt-24 md:ml-[38%]">
+                    <div
+                        className="flex h-[600px] min-w-0 flex-col bg-[#16243a] lg:col-span-7 lg:h-[clamp(540px,calc(100svh-110px),720px)]"
+                        style={{
+                            clipPath:
+                                'polygon(56px 0, 100% 0, 100% 100%, 0 100%, 0 56px)',
+                        }}
+                    >
                         <div
-                            className="relative h-[560px] bg-[#16243a] md:h-[620px]"
-                            style={{
-                                clipPath:
-                                    'polygon(96px 0, 100% 0, 100% 100%, 0 100%, 0 96px)',
-                            }}
+                            data-ui
+                            className="px-5 pt-14 text-[13px] sm:px-8 sm:pt-8 sm:pl-16"
                         >
+                            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                                <div>
+                                    <p className="text-white/60">
+                                        El año de Marta · cuenta de ejemplo
+                                    </p>
+                                    <p className="mt-1 text-lg font-semibold first-letter:uppercase">
+                                        {nombreMes(m.mes)}
+                                    </p>
+                                </div>
+                                <dl className="flex gap-6">
+                                    <div>
+                                        <dt className="text-white/60">
+                                            Gastado
+                                        </dt>
+                                        <dd className="cifra text-lg">
+                                            {euros(m.gasto)}
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-white/60">
+                                            {m.ahorro >= 0
+                                                ? 'Ahorrado'
+                                                : 'Faltó'}
+                                        </dt>
+                                        <dd
+                                            className={`cifra text-lg ${m.ahorro >= 0 ? 'text-positive' : 'text-negative'}`}
+                                        >
+                                            {conSigno(m.ahorro)}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+                            <p className="mt-2 text-white/60">
+                                {m.gasto > media ? 'Por encima' : 'Por debajo'}{' '}
+                                de su media mensual ({euros(Math.round(media))}
+                                ).
+                            </p>
+                            <div
+                                className="mt-3 grid grid-cols-12 gap-0.5"
+                                role="group"
+                                aria-label="Elegir mes"
+                            >
+                                {p.resumenMensual.map((x, i) => (
+                                    <button
+                                        key={x.mes}
+                                        type="button"
+                                        onClick={() => setElegido(i)}
+                                        onMouseEnter={() => setElegido(i)}
+                                        aria-pressed={i === elegido}
+                                        aria-label={nombreMes(x.mes)}
+                                        className={`cifra h-7 border-b text-[11px] uppercase transition-colors ${i === elegido ? 'border-[var(--linea)] text-foreground' : 'border-white/10 text-white/50 hover:text-foreground'}`}
+                                    >
+                                        {
+                                            NOMBRES_MES[
+                                                Number(x.mes.slice(5, 7)) - 1
+                                            ][0]
+                                        }
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="relative min-h-0 flex-1">
                             {tresD ? (
                                 <Suspense fallback={null}>
                                     <Ciudad3D
@@ -177,75 +245,11 @@ export default function Welcome(p: Props) {
                                     elegido={elegido}
                                 />
                             )}
-                            <div
-                                data-ui
-                                className="absolute top-8 left-6 w-[min(320px,calc(100%-48px))] rounded-md border border-white/10 bg-[#131217]/90 p-4 text-[13px] md:top-14 md:left-14"
-                            >
-                                <p className="text-muted-foreground">
-                                    El año de Marta · cuenta de ejemplo
-                                </p>
-                                <p className="mt-1 text-[15px] font-semibold first-letter:uppercase">
-                                    {nombreMes(m.mes)}
-                                </p>
-                                <dl className="mt-3 grid grid-cols-2 gap-3">
-                                    <div>
-                                        <dt className="text-muted-foreground">
-                                            Gastado
-                                        </dt>
-                                        <dd className="cifra mt-0.5 text-lg">
-                                            {euros(m.gasto)}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-muted-foreground">
-                                            {m.ahorro >= 0
-                                                ? 'Ahorrado'
-                                                : 'Faltó'}
-                                        </dt>
-                                        <dd
-                                            className={`cifra mt-0.5 text-lg ${m.ahorro >= 0 ? 'text-positive' : 'text-negative'}`}
-                                        >
-                                            {conSigno(m.ahorro)}
-                                        </dd>
-                                    </div>
-                                </dl>
-                                <p className="mt-3 text-muted-foreground">
-                                    {m.gasto > media
-                                        ? 'Por encima'
-                                        : 'Por debajo'}{' '}
-                                    de su media mensual (
-                                    {euros(Math.round(media))}).
-                                </p>
-                                <div
-                                    className="mt-3 grid grid-cols-12 gap-0.5"
-                                    role="group"
-                                    aria-label="Elegir mes"
-                                >
-                                    {p.resumenMensual.map((x, i) => (
-                                        <button
-                                            key={x.mes}
-                                            type="button"
-                                            onClick={() => setElegido(i)}
-                                            onMouseEnter={() => setElegido(i)}
-                                            aria-pressed={i === elegido}
-                                            aria-label={nombreMes(x.mes)}
-                                            className={`cifra h-6 text-[11px] uppercase transition-colors ${i === elegido ? 'text-foreground shadow-[inset_0_-1px_0_var(--linea)]' : 'text-muted-foreground hover:text-foreground'}`}
-                                        >
-                                            {
-                                                NOMBRES_MES[
-                                                    Number(x.mes.slice(5, 7)) -
-                                                        1
-                                                ][0]
-                                            }
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                            <p className="absolute right-6 bottom-5 text-[13px] text-white/60">
-                                Altura: lo gastado cada mes · franja verde: lo
-                                ahorrado
-                            </p>
                         </div>
+                        <p className="px-5 pb-4 text-right text-[13px] text-white/60 sm:px-8">
+                            Altura: lo gastado cada mes · franja verde: lo
+                            ahorrado
+                        </p>
                     </div>
                 </section>
 
@@ -309,7 +313,7 @@ function BarrasFijas({ meses, elegido }: { meses: Mes[]; elegido: number }) {
     );
 
     return (
-        <div className="absolute inset-x-6 bottom-14 flex h-[44%] items-end gap-1.5 md:inset-x-14">
+        <div className="absolute inset-x-5 top-6 bottom-3 flex items-end gap-1.5 sm:inset-x-8">
             {meses.map((m, i) => (
                 <div
                     key={m.mes}
@@ -334,28 +338,27 @@ function BarrasFijas({ meses, elegido }: { meses: Mes[]; elegido: number }) {
 function Celda({
     titulo,
     texto,
-    invertida = false,
     children,
 }: {
     titulo: string;
     texto: string;
-    invertida?: boolean;
     children: React.ReactNode;
 }) {
     return (
-        <article
-            className={`aparece flex min-h-[420px] overflow-hidden rounded-md bg-card ${invertida ? 'flex-col-reverse' : 'flex-col'}`}
-        >
+        <article className="aparece flex min-w-0 flex-col overflow-hidden rounded-md bg-card md:min-h-[400px]">
             <div className="p-6">
                 <h3 className="text-[17px] font-medium">{titulo}</h3>
                 <p className="mt-2 max-w-[36ch] text-[15px] text-muted-foreground">
                     {texto}
                 </p>
             </div>
-            <div
-                className={`flex flex-1 ${invertida ? 'items-start' : 'items-end'}`}
-            >
-                {children}
+            <div className="mt-auto px-5">
+                <div
+                    data-ui
+                    className="overflow-hidden rounded-t-md border border-b-0 border-white/10 bg-background text-[13px]"
+                >
+                    {children}
+                </div>
             </div>
         </article>
     );
@@ -381,10 +384,7 @@ function Funciones(p: Props) {
                     titulo="Lee cualquier banco"
                     texto="Adivina qué columna es la fecha, el concepto y el importe, entiende «1.234,56-» y recuerda el formato de tu banco."
                 >
-                    <div
-                        data-ui
-                        className="ml-6 w-full translate-y-2 rounded-tl-md border border-white/10 bg-background text-[13px]"
-                    >
+                    <div>
                         <div className="grid grid-cols-[1fr_1.6fr_1fr] border-b border-white/10">
                             {['Fecha', 'Concepto', 'Importe'].map((c, i) => (
                                 <span
@@ -420,18 +420,14 @@ function Funciones(p: Props) {
                 </Celda>
 
                 <Celda
-                    invertida
                     titulo="Categoriza solo"
                     texto="Más de cien reglas de comercios españoles de partida. Lo que no reconoce queda a la vista para que lo corrijas."
                 >
-                    <ul
-                        data-ui
-                        className="w-full border-b border-white/10 bg-background text-[13px]"
-                    >
+                    <ul>
                         {p.ejemplos.map((e) => (
                             <li
                                 key={e.concepto}
-                                className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-2.5"
+                                className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-2.5 first:border-t-0"
                             >
                                 <span className="min-w-0 truncate">
                                     {e.concepto}
@@ -450,10 +446,7 @@ function Funciones(p: Props) {
                     titulo="Aprende de ti"
                     texto="Corriges un movimiento y te propone la regla para todos los parecidos. Nunca toca lo que pusiste a mano."
                 >
-                    <div
-                        data-ui
-                        className="mx-6 w-full rounded-t-md border border-[var(--linea)] bg-background p-4 text-[13px]"
-                    >
+                    <div className="p-4">
                         <p>
                             Hay 11 movimientos más con «
                             <code className="font-mono">MANOLO</code>».
@@ -466,14 +459,10 @@ function Funciones(p: Props) {
                 </Celda>
 
                 <Celda
-                    invertida
                     titulo="A dónde fue el dinero"
                     texto={`Así gastó Marta en ${p.mes.etiqueta}: ${euros(p.mes.gastos)} en total y ${conSigno(p.mes.ahorro)} de ahorro.`}
                 >
-                    <ul
-                        data-ui
-                        className="w-full space-y-2 bg-background px-5 pt-3 pb-5 text-[13px]"
-                    >
+                    <ul className="space-y-2 px-4 pt-3 pb-4">
                         {p.mes.categorias.map((c) => (
                             <li
                                 key={c.etiqueta}
@@ -500,10 +489,7 @@ function Funciones(p: Props) {
                     titulo="Cada día, a la vista"
                     texto="El gasto de cada día como un calendario: los fines de semana y los días de compra grande saltan solos."
                 >
-                    <div
-                        data-ui
-                        className="ml-6 grid grid-flow-col grid-rows-7 gap-[3px] pb-6"
-                    >
+                    <div className="grid grid-flow-col grid-cols-[repeat(16,minmax(0,1fr))] grid-rows-7 gap-[3px] p-3">
                         {Array.from({ length: 16 * 7 }, (_, i) => {
                             const d = new Date(inicio);
                             d.setDate(inicio.getDate() + i);
@@ -518,12 +504,12 @@ function Funciones(p: Props) {
                                       );
 
                             return d > hoy ? (
-                                <span key={iso} className="size-[18px]" />
+                                <span key={iso} className="aspect-square" />
                             ) : (
                                 <span
                                     key={iso}
                                     title={`${fecha(iso)}: ${euros(v)}`}
-                                    className="size-[18px] rounded-[2px]"
+                                    className="aspect-square rounded-[2px]"
                                     style={{
                                         background: v
                                             ? tonos[nivel]
@@ -536,14 +522,10 @@ function Funciones(p: Props) {
                 </Celda>
 
                 <Celda
-                    invertida
                     titulo="Saldos que cuadran"
                     texto="Si tu extracto trae saldo, manda el del banco. Y si entre dos extractos falta algo, te lo dice."
                 >
-                    <div
-                        data-ui
-                        className="w-full border-y border-white/10 bg-background px-5 py-4 text-[13px]"
-                    >
+                    <div className="p-4">
                         <p className="font-medium">
                             El saldo del banco no cuadra en este tramo.
                         </p>
@@ -580,7 +562,7 @@ function ComoFunciona(p: Props) {
                         <p className="text-xl font-medium">
                             Primero, descarga el extracto desde tu banco.
                         </p>
-                        <div className="mt-4 flex max-w-[560px] justify-between rounded-md bg-card p-5 text-[15px]">
+                        <div className="mt-4 flex max-w-[760px] justify-between rounded-md bg-card p-5 text-[15px]">
                             <span>movimientos_octubre.xlsx</span>
                             <span className="cifra text-muted-foreground">
                                 48 KB
@@ -588,7 +570,7 @@ function ComoFunciona(p: Props) {
                         </div>
                         <div
                             data-ui
-                            className="mt-4 max-w-[504px] rounded-md border border-white/10 p-4 text-[13px] md:ml-14"
+                            className="mt-4 max-w-[704px] rounded-md border border-white/10 p-4 text-[13px] md:ml-14"
                         >
                             <p>
                                 <span className="cifra">312</span> filas leídas
@@ -605,13 +587,13 @@ function ComoFunciona(p: Props) {
                         <p className="text-xl font-medium">
                             Después, confirma las columnas.
                         </p>
-                        <div className="mt-4 max-w-[560px] rounded-md bg-card p-5 text-[15px]">
+                        <div className="mt-4 max-w-[760px] rounded-md bg-card p-5 text-[15px]">
                             Fecha → <b>F. operación</b> · Concepto →{' '}
                             <b>Concepto</b> · Importe → <b>Importe</b>
                         </div>
                         <div
                             data-ui
-                            className="mt-4 max-w-[504px] rounded-md border border-white/10 p-4 text-[13px] md:ml-14"
+                            className="mt-4 max-w-[704px] rounded-md border border-white/10 p-4 text-[13px] md:ml-14"
                         >
                             <p>
                                 <span className="cifra">298</span> movimientos
@@ -630,7 +612,7 @@ function ComoFunciona(p: Props) {
                         </p>
                         <div
                             data-ui
-                            className="mt-4 grid gap-4 rounded-md bg-card p-6 sm:grid-cols-3 lg:w-[760px]"
+                            className="mt-4 grid w-full gap-4 rounded-md bg-card p-6 sm:grid-cols-3"
                         >
                             {(
                                 [
@@ -785,7 +767,7 @@ function Pie() {
                     hola@andresrami.com
                 </a>
             </div>
-            <div className="flex min-h-[200px] items-center justify-center rounded-md bg-foreground text-background md:col-span-8 md:min-h-[320px]">
+            <div className="flex min-h-[200px] items-center justify-center rounded-md bg-card text-foreground md:col-span-8 md:min-h-[320px]">
                 <span className="text-[clamp(64px,9vw,140px)] font-semibold tracking-tight">
                     Countit
                 </span>

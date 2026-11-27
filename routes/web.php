@@ -6,6 +6,7 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\InflacionController;
+use App\Http\Controllers\InversionController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\PortadaController;
 use App\Http\Controllers\ReglaController;
@@ -22,6 +23,7 @@ Route::get('extracto-de-muestra.csv', [DemoController::class, 'extractoMuestra']
 Route::bind('cuenta', fn (string $id) => auth()->user()?->cuentas()->findOrFail($id) ?? abort(404));
 Route::bind('movimiento', fn (string $id) => auth()->user()?->movimientos()->select('movimientos.*')->findOrFail($id) ?? abort(404));
 Route::bind('regla', fn (string $id) => auth()->user()?->reglas()->findOrFail($id) ?? abort(404));
+Route::bind('posicion', fn (string $id) => auth()->user()?->posiciones()->findOrFail($id) ?? abort(404));
 
 Route::middleware(['auth'])->group(function () {
     Route::get('resumen', ResumenController::class)->name('dashboard');
@@ -38,6 +40,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('movimientos', MovimientoController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('gastos', GastosController::class)->name('gastos');
     Route::get('inflacion', InflacionController::class)->name('inflacion');
+    Route::get('inversiones', [InversionController::class, 'index'])->name('inversiones');
+    Route::get('inversiones/{instrumento}/velas', [InversionController::class, 'velas'])->name('inversiones.velas');
+    Route::post('posiciones', [InversionController::class, 'store'])->name('posiciones.store');
+    Route::delete('posiciones/{posicion}', [InversionController::class, 'destroy'])->name('posiciones.destroy');
     Route::resource('reglas', ReglaController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 

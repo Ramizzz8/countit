@@ -2,19 +2,21 @@
 
 namespace App\Console\Commands;
 
+use App\Mercado\SincronizarCambios;
 use App\Mercado\SincronizarIpc;
+use App\Mercado\SincronizarPrecios;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('countit:datos {fuente? : ine (si no se indica, todas)}')]
-#[Description('Descarga los datos públicos del día (IPC del INE) y los guarda')]
+#[Signature('countit:datos {fuente? : ine, bce o precios (si no se indica, todas)}')]
+#[Description('Descarga los datos públicos del día (IPC del INE, cambios del BCE y precios de mercado) y los guarda')]
 class SincronizarDatos extends Command
 {
     public function handle(): int
     {
         $fuente = $this->argument('fuente');
-        $tareas = ['ine' => SincronizarIpc::class];
+        $tareas = ['ine' => SincronizarIpc::class, 'bce' => SincronizarCambios::class, 'precios' => SincronizarPrecios::class];
 
         foreach ($tareas as $nombre => $clase) {
             if ($fuente && $fuente !== $nombre) {

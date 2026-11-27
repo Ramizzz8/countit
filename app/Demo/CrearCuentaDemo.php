@@ -4,6 +4,7 @@ namespace App\Demo;
 
 use App\Importar\AdivinarColumnas;
 use App\Importar\ImportarMovimientos;
+use App\Models\Instrumento;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,13 @@ class CrearCuentaDemo
         'corriente' => ['nombre' => 'Cuenta nómina', 'tipo' => 'corriente', 'banco' => 'BBVA', 'ultimos4' => '4821'],
         'ahorro' => ['nombre' => 'Ahorro', 'tipo' => 'ahorro', 'banco' => 'BBVA', 'ultimos4' => null],
         'tarjeta' => ['nombre' => 'Tarjeta de crédito', 'tipo' => 'tarjeta', 'banco' => 'BBVA', 'ultimos4' => '7730'],
+    ];
+
+    /** Símbolo, participaciones, precio medio (en su divisa) y fecha de compra. */
+    public const POSICIONES = [
+        ['IWDA', 45, 92.30, '2025-06-12'],
+        ['IBE', 120, 15.10, '2025-09-03'],
+        ['AAPL', 10, 205.00, '2025-05-20'],
     ];
 
     public function __construct(private GenerarAnoDemo $generar, private ImportarMovimientos $importar, private AdivinarColumnas $adivinar) {}
@@ -37,6 +45,13 @@ class CrearCuentaDemo
                 $cuenta = $u->cuentas()->create($datos);
                 $filas = self::filas($movs[$clave]);
                 $this->importar->ejecutar($cuenta, $filas, $this->adivinar->adivinar($filas), "extracto-{$clave}.csv");
+            }
+
+            // Unas pocas inversiones, si el catálogo existe.
+            foreach (self::POSICIONES as [$simbolo, $participaciones, $precio, $fecha]) {
+                if ($i = Instrumento::firstWhere('simbolo', $simbolo)) {
+                    $u->posiciones()->create(['instrumento_id' => $i->id, 'participaciones' => $participaciones, 'precio_medio' => $precio, 'fecha_compra' => $fecha]);
+                }
             }
 
             return $u;

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
  */
 class Patrimonio
 {
+    public function __construct(private ValorarInversiones $valorar) {}
+
     /** @return list<array{fecha: string, cuentas: int, inversiones: int, deudas: int, neto: int}> */
     public function serie(User $u, CarbonImmutable $desde, CarbonImmutable $hasta): array
     {
@@ -35,6 +37,7 @@ class Patrimonio
             ->groupBy('cuenta_id', 'fecha')->selectRaw('cuenta_id, fecha, SUM(importe_centimos) as total')->get()
             ->groupBy(fn ($r) => substr((string) $r->fecha, 0, 10));
         $tarjeta = $cuentas->where('tipo', 'tarjeta')->pluck('id')->flip();
+        $enInversiones = $this->valorar->serie($u, $desde, $hasta);
 
         $serie = [];
         for ($d = $desde; $d->lte($hasta); $d = $d->addDay()) {
@@ -51,7 +54,7 @@ class Patrimonio
                     $enCuentas += $s;
                 }
             }
-            $inversiones = $this->inversiones($u, $d);
+            $inversiones = $enInversiones[$dia] ?? 0;
             $serie[] = ['fecha' => $dia, 'cuentas' => $enCuentas, 'inversiones' => $inversiones, 'deudas' => $deudas, 'neto' => $enCuentas + $inversiones - $deudas];
         }
 
@@ -64,11 +67,5 @@ class Patrimonio
         $serie = $this->serie($u, $hoy, $hoy);
 
         return $serie[0]['neto'] ?? 0;
-    }
-
-    /** Valor de las inversiones ese día (se rellena cuando existe la valoración de inversiones). */
-    protected function inversiones(User $u, CarbonImmutable $dia): int
-    {
-        return 0;
     }
 }

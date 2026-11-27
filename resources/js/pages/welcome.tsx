@@ -66,7 +66,13 @@ function useTresD() {
 }
 
 function entrarDemo() {
-    router.post('/demo/entrar');
+    router.post(
+        '/demo/entrar',
+        {},
+        {
+            onError: (e) => e.demo && alert(e.demo),
+        },
+    );
 }
 
 export default function Welcome(p: Props) {

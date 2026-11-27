@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Finanzas\DetectarAvisos;
 use App\Finanzas\Saldos;
 use App\Importar\AdivinarColumnas;
 use App\Importar\Correspondencia;
@@ -118,6 +119,7 @@ class ImportarController extends Controller
             ['firma' => $adivinar->firma($datos['filas'][$m->filaCabecera] ?? [])],
             ['columnas' => $m->toArray(), 'filas_saltar' => $m->filaCabecera],
         );
+        app(DetectarAvisos::class)->para($u);
         Cache::forget("importar:{$request->string('clave')}");
         $request->session()->forget('importar.clave');
 

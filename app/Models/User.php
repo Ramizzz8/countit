@@ -70,6 +70,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Regla::class);
     }
 
+    public function avisos(): HasMany
+    {
+        return $this->hasMany(Aviso::class);
+    }
+
     public function hipoteca(): HasOne
     {
         return $this->hasOne(Hipoteca::class);

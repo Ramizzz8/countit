@@ -23,6 +23,7 @@ type Props = {
         ahorro: number;
     };
     tasaAhorro: number | null;
+    avisos: { id: number; tipo: string; titulo: string; detalle: string }[];
     gastoMes: { actual: number; media: number; meses: number };
     ultimos: {
         id: number;
@@ -124,6 +125,29 @@ export default function Resumen(p: Props) {
                             </>
                         )}
                     </Tarjeta>
+
+                    {p.avisos.length > 0 && (
+                        <Tarjeta titulo="Avisos" nota="lo último">
+                            <ul className="space-y-3 text-sm">
+                                {p.avisos.map((a) => (
+                                    <li key={a.id}>
+                                        <p className="font-medium">
+                                            {a.titulo}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {a.detalle}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
+                            <Link
+                                href="/avisos"
+                                className="mt-3 inline-block text-xs text-muted-foreground underline"
+                            >
+                                Ver todos y las suscripciones
+                            </Link>
+                        </Tarjeta>
+                    )}
                 </aside>
 
                 <div className="min-w-0 space-y-6">

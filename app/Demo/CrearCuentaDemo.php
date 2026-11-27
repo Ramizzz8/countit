@@ -2,6 +2,7 @@
 
 namespace App\Demo;
 
+use App\Finanzas\DetectarAvisos;
 use App\Importar\AdivinarColumnas;
 use App\Importar\ImportarMovimientos;
 use App\Models\Instrumento;
@@ -56,6 +57,8 @@ class CrearCuentaDemo
 
             // Hipoteca variable de Marta (la cuota sale en sus movimientos cada día 1).
             $u->hipoteca()->create(['capital_pendiente_centimos' => 14800000, 'valor_vivienda_centimos' => 23000000, 'anos_restantes' => 22, 'diferencial' => 0.79, 'mes_revision' => 3]);
+
+            app(DetectarAvisos::class)->para($u);
 
             return $u;
         });

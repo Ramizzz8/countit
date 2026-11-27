@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\BienvenidaController;
 use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\DemoController;
@@ -24,6 +25,7 @@ Route::get('extracto-de-muestra.csv', [DemoController::class, 'extractoMuestra']
 Route::bind('cuenta', fn (string $id) => auth()->user()?->cuentas()->findOrFail($id) ?? abort(404));
 Route::bind('movimiento', fn (string $id) => auth()->user()?->movimientos()->select('movimientos.*')->findOrFail($id) ?? abort(404));
 Route::bind('regla', fn (string $id) => auth()->user()?->reglas()->findOrFail($id) ?? abort(404));
+Route::bind('aviso', fn (string $id) => auth()->user()?->avisos()->findOrFail($id) ?? abort(404));
 Route::bind('posicion', fn (string $id) => auth()->user()?->posiciones()->findOrFail($id) ?? abort(404));
 
 Route::middleware(['auth'])->group(function () {
@@ -48,6 +50,8 @@ Route::middleware(['auth'])->group(function () {
     Route::put('hipoteca', [HipotecaController::class, 'update'])->name('hipoteca.update');
     Route::delete('hipoteca', [HipotecaController::class, 'destroy'])->name('hipoteca.destroy');
     Route::delete('posiciones/{posicion}', [InversionController::class, 'destroy'])->name('posiciones.destroy');
+    Route::get('avisos', [AvisoController::class, 'index'])->name('avisos');
+    Route::post('avisos/{aviso}/descartar', [AvisoController::class, 'descartar'])->name('avisos.descartar');
     Route::resource('reglas', ReglaController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 

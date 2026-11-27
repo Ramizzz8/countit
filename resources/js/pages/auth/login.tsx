@@ -1,4 +1,5 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -24,6 +25,10 @@ export default function Login({
     canRegister,
     demo,
 }: Props) {
+    // Si la cuenta de ejemplo no se puede abrir (límite por hora), el motivo se ve aquí mismo.
+    const errorDemo = (usePage().props.errors as Record<string, string>).demo;
+    const [abriendo, setAbriendo] = useState(false);
+
     return (
         <>
             <Head title="Entrar" />
@@ -42,10 +47,22 @@ export default function Login({
                     <Button
                         type="button"
                         className="mt-3 w-full"
-                        onClick={() => router.post('/demo/entrar')}
+                        disabled={abriendo}
+                        onClick={() =>
+                            router.post(
+                                '/demo/entrar',
+                                {},
+                                {
+                                    onStart: () => setAbriendo(true),
+                                    onFinish: () => setAbriendo(false),
+                                },
+                            )
+                        }
                     >
+                        {abriendo && <Spinner />}
                         Probar la cuenta de ejemplo
                     </Button>
+                    <InputError message={errorDemo} className="mt-2" />
                 </div>
             )}
 

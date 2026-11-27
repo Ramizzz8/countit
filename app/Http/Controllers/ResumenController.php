@@ -44,6 +44,7 @@ class ResumenController extends Controller
             'flujo' => $f,
             'tasaAhorro' => $f['ingresos'] > 0 ? round($f['ahorro'] / $f['ingresos'] * 100, 1) : null,
             'gastoMes' => $this->gastoMes($u, $hoy),
+            'avisos' => $u->avisos()->whereNull('descartado_en')->where('tipo', '!=', 'suscripcion')->latest('updated_at')->limit(3)->get(['id', 'tipo', 'titulo', 'detalle']),
             'ultimos' => $u->movimientos()->with('cuenta:id,nombre')->orderByDesc('fecha')->orderByDesc('movimientos.id')->limit(7)
                 ->get(['movimientos.*'])->map(fn (Movimiento $m) => [
                     'id' => $m->id, 'fecha' => $m->fecha->toDateString(), 'concepto' => $m->concepto,

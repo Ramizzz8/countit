@@ -2,10 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Finanzas\DetectarAvisos;
 use App\Mercado\SincronizarCambios;
 use App\Mercado\SincronizarEuribor;
 use App\Mercado\SincronizarIpc;
 use App\Mercado\SincronizarPrecios;
+use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -25,6 +27,11 @@ class SincronizarDatos extends Command
             }
             $r = app($clase)->ejecutar();
             $this->line("{$nombre}: {$r->estado}".($r->mensaje ? " — {$r->mensaje}" : " ({$r->filas} filas)"));
+        }
+
+        // Con los datos del día, los avisos de cada persona (suscripciones, gastos raros, revisión del Euríbor).
+        if (! $fuente) {
+            User::whereHas('cuentas')->each(fn (User $u) => app(DetectarAvisos::class)->para($u));
         }
 
         return self::SUCCESS;

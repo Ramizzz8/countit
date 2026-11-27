@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeftRight,
+    Bell,
     Gauge,
     Home,
     Landmark,
@@ -31,6 +32,7 @@ const dinero: NavItem[] = [
     { title: 'Tu inflación', href: '/inflacion', icon: TrendingUp },
     { title: 'Inversiones', href: '/inversiones', icon: Landmark },
     { title: 'Hipoteca', href: '/hipoteca', icon: Home },
+    { title: 'Avisos', href: '/avisos', icon: Bell },
 ];
 
 const datos: NavItem[] = [

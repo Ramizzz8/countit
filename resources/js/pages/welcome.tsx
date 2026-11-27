@@ -775,12 +775,12 @@ function Pie() {
             <button
                 type="button"
                 onClick={entrarDemo}
-                className="group relative flex min-h-[200px] flex-col justify-between rounded-md bg-[#4a8ad6] p-6 text-left text-[28px] font-medium text-white md:col-span-4 md:min-h-[320px]"
+                className="group relative flex min-h-[200px] flex-col justify-between rounded-md bg-[#4a8ad6] p-6 text-left text-[clamp(44px,5.2vw,76px)] leading-[1.02] font-semibold tracking-tight text-white md:col-span-4 md:min-h-[320px]"
             >
                 Probar el año de Marta
                 <svg
                     viewBox="0 0 48 48"
-                    className="size-12 self-end transition-transform group-hover:translate-x-1"
+                    className="mt-4 size-16 shrink-0 self-end transition-transform group-hover:translate-x-1"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="4"

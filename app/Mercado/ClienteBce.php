@@ -22,7 +22,7 @@ class ClienteBce
     {
         $filas = $this->csv('FM/M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA', $desde->startOfMonth(), 'Y-m');
 
-        return array_map(fn ($f) => ['periodo' => $f['TIME_PERIOD'].'-01', 'valor' => (float) $f['OBS_VALUE']], $filas);
+        return array_map(fn ($f) => ['periodo' => $f['TIME_PERIOD'].'-01', 'valor' => round((float) $f['OBS_VALUE'], 3)], $filas);
     }
 
     /** @return list<array<string, string>> */

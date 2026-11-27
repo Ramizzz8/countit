@@ -4,6 +4,7 @@ use App\Http\Controllers\BienvenidaController;
 use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\GastosController;
+use App\Http\Controllers\HipotecaController;
 use App\Http\Controllers\ImportarController;
 use App\Http\Controllers\InflacionController;
 use App\Http\Controllers\InversionController;
@@ -43,6 +44,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('inversiones', [InversionController::class, 'index'])->name('inversiones');
     Route::get('inversiones/{instrumento}/velas', [InversionController::class, 'velas'])->name('inversiones.velas');
     Route::post('posiciones', [InversionController::class, 'store'])->name('posiciones.store');
+    Route::get('hipoteca', [HipotecaController::class, 'show'])->name('hipoteca');
+    Route::put('hipoteca', [HipotecaController::class, 'update'])->name('hipoteca.update');
+    Route::delete('hipoteca', [HipotecaController::class, 'destroy'])->name('hipoteca.destroy');
     Route::delete('posiciones/{posicion}', [InversionController::class, 'destroy'])->name('posiciones.destroy');
     Route::resource('reglas', ReglaController::class)->only(['index', 'store', 'update', 'destroy']);
 });

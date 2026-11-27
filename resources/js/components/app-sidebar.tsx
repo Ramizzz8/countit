@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowLeftRight,
     Gauge,
+    Home,
     Landmark,
     ListFilter,
     PieChart,
@@ -29,6 +30,7 @@ const dinero: NavItem[] = [
     { title: 'Gastos', href: '/gastos', icon: PieChart },
     { title: 'Tu inflación', href: '/inflacion', icon: TrendingUp },
     { title: 'Inversiones', href: '/inversiones', icon: Landmark },
+    { title: 'Hipoteca', href: '/hipoteca', icon: Home },
 ];
 
 const datos: NavItem[] = [

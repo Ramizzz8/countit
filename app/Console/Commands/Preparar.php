@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Euribor;
 use App\Models\IndiceIpc;
 use App\Models\PrecioInstrumento;
 use Database\Seeders\InstrumentosSeeder;
@@ -21,7 +22,7 @@ class Preparar extends Command
         $this->call('db:seed', ['--class' => InstrumentosSeeder::class, '--force' => true]);
 
         // Primer arranque: los datos públicos se descargan ya, sin esperar a la tarea de la madrugada.
-        if (IndiceIpc::count() === 0 || PrecioInstrumento::count() === 0) {
+        if (IndiceIpc::count() === 0 || PrecioInstrumento::count() === 0 || Euribor::count() === 0) {
             $this->call('countit:datos');
         }
 

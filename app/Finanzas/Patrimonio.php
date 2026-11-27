@@ -38,6 +38,10 @@ class Patrimonio
             ->groupBy(fn ($r) => substr((string) $r->fecha, 0, 10));
         $tarjeta = $cuentas->where('tipo', 'tarjeta')->pluck('id')->flip();
         $enInversiones = $this->valorar->serie($u, $desde, $hasta);
+        // La hipoteca resta lo que queda por pagar y la vivienda, si se indica su valor, suma (no hay historia de ninguno).
+        $h = $u->hipoteca()->first();
+        $hipoteca = (int) $h?->capital_pendiente_centimos;
+        $vivienda = (int) $h?->valor_vivienda_centimos;
 
         $serie = [];
         for ($d = $desde; $d->lte($hasta); $d = $d->addDay()) {
@@ -55,6 +59,8 @@ class Patrimonio
                 }
             }
             $inversiones = $enInversiones[$dia] ?? 0;
+            $deudas += $hipoteca;
+            $enCuentas += $vivienda;
             $serie[] = ['fecha' => $dia, 'cuentas' => $enCuentas, 'inversiones' => $inversiones, 'deudas' => $deudas, 'neto' => $enCuentas + $inversiones - $deudas];
         }
 

@@ -9,9 +9,14 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+        'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+    --color-positive: var(--positive);
+    --color-negative: var(--negative);
+    --color-warning: var(--warning);
+    --color-raised: var(--raised);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -62,75 +67,47 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    /* Terminal de datos: tarjetas más oscuras que el fondo, cifras que se apilan, signos en vez de color. */
+    --background: #171719;
+    --foreground: #ffffff;
+    --card: #131217;
+    --card-foreground: #ffffff;
+    --popover: #1c1b1f;
+    --popover-foreground: #ffffff;
+    --primary: #f2f2f3;
+    --primary-foreground: #131217;
+    --secondary: #212023;
+    --secondary-foreground: #ffffff;
+    --muted: #212023;
+    --muted-foreground: #8a8c92;
+    --accent: #212023;
+    --accent-foreground: #ffffff;
+    --destructive: #e5566f;
+    --destructive-foreground: #e5566f;
+    --border: #2a2a2e;
+    --input: #3a3a3e;
+    --ring: #4a8ad6;
+    --raised: #212023;
+    --positive: #44a282;
+    --negative: #e5566f;
+    --warning: #d9a441;
+    --linea: #4a8ad6;
+    --chart-1: #f2f2f3;
+    --chart-2: #4a8ad6;
+    --chart-3: #44a282;
+    --chart-4: #d9a441;
+    --chart-5: #e5566f;
+    --radius: 0.375rem;
+    --sidebar: #171719;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #4a8ad6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #212023;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #2a2a2e;
+    --sidebar-ring: #4a8ad6;
 }
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
-}
 
 @layer base {
     * {
@@ -139,5 +116,11 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Toda cifra en monoespaciada con dígitos tabulares: se apilan en tablas y tarjetas. */
+    .cifra {
+        @apply font-mono tabular-nums;
+        font-feature-settings: 'zero' 0;
     }
 }

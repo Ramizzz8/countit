@@ -1,7 +1,15 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    ArrowLeftRight,
+    Gauge,
+    Landmark,
+    ListFilter,
+    PieChart,
+    TrendingUp,
+    Upload,
+    Wallet,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -13,28 +21,20 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
+const dinero: NavItem[] = [
+    { title: 'Resumen', href: '/resumen', icon: Gauge },
+    { title: 'Movimientos', href: '/movimientos', icon: ArrowLeftRight },
+    { title: 'Gastos', href: '/gastos', icon: PieChart },
+    { title: 'Tu inflación', href: '/inflacion', icon: TrendingUp },
+    { title: 'Inversiones', href: '/inversiones', icon: Landmark },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+const datos: NavItem[] = [
+    { title: 'Importar', href: '/importar', icon: Upload },
+    { title: 'Cuentas', href: '/cuentas', icon: Wallet },
+    { title: 'Reglas', href: '/reglas', icon: ListFilter },
 ];
 
 export function AppSidebar() {
@@ -44,7 +44,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href="/resumen" prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -53,11 +53,11 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain titulo="Tu dinero" items={dinero} />
+                <NavMain titulo="Datos" items={datos} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

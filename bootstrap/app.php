@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // En el VPS, Caddy termina el HTTPS y reenvía por la red interna de Docker: sus cabeceras X-Forwarded-*
+        // dicen el esquema real, para que las URL de estilos y scripts salgan en https.
+        $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.1']);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

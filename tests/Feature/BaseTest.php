@@ -9,6 +9,16 @@ it('usa español y Madrid', function () {
         ->and(config('app.name'))->toBe('Countit');
 });
 
+it('detrás del proxy HTTPS genera enlaces https', function () {
+    $r = $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.5'])
+        ->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'countit.andresrami.com', 'X-Forwarded-Port' => '443'])
+        ->get('http://countit.andresrami.com/login');
+
+    $r->assertOk();
+    expect(request()->isSecure())->toBeTrue()
+        ->and(url('/build/app.css'))->toBe('https://countit.andresrami.com/build/app.css');
+});
+
 it('cuenta las visitas con GoatCounter solo si está configurado', function () {
     $this->get('/login')->assertDontSee('goatcounter', false);
 

@@ -178,35 +178,49 @@ function Cabecera({ dentro }: { dentro: boolean }) {
 
 /** Portada: el campo de líneas del año de Marta a toda pantalla y el titular abajo. */
 function Portada(p: Props) {
+    // Con movimiento, la portada mide dos pantallas y su contenido se queda fijo:
+    // ese recorrido es el que convierte la palabra en el calendario.
+    const [quieto, setQuieto] = useState(false);
+    useEffect(() => {
+        setQuieto(
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        );
+    }, []);
+
     return (
-        <section className="relative -mt-[60px] flex h-[max(640px,100svh)] flex-col justify-end">
-            <div className="absolute inset-x-0 top-[72px] bottom-[34%]">
-                <CampoLineas ano={p.ano} />
-            </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-black via-black/90 to-transparent" />
-            <div className={`${MARGEN} relative pb-[9vh] text-center`}>
-                <h1
-                    className={`${TITULO} mx-auto max-w-[16ch] text-[clamp(46px,7vw,104px)] leading-[0.98]`}
-                >
-                    Tu dinero, por fin legible.
-                </h1>
-                <p className="mx-auto mt-6 max-w-[44ch] text-[18px] text-white/75">
-                    Sube el extracto de tu banco en CSV o Excel y mira a dónde
-                    va cada euro. Sin dar acceso a tu banco.
-                </p>
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
-                    {p.demo && (
-                        <button
-                            type="button"
-                            onClick={entrarDemo}
-                            className={BOTON_AZUL}
-                        >
-                            Probar la cuenta de ejemplo
-                        </button>
-                    )}
-                    <Link href="/register" className={BOTON_BLANCO}>
-                        Crear tu cuenta
-                    </Link>
+        <section
+            data-escena
+            className={`relative -mt-[60px] ${quieto ? '' : 'h-[max(1280px,200svh)]'}`}
+        >
+            <div className="sticky top-0 flex h-[max(640px,100svh)] flex-col justify-end overflow-hidden">
+                <div className="absolute inset-x-0 top-[72px] bottom-[34%]">
+                    <CampoLineas ano={p.ano} />
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-black via-black/90 to-transparent" />
+                <div className={`${MARGEN} relative pb-[9vh] text-center`}>
+                    <h1
+                        className={`${TITULO} mx-auto max-w-[16ch] text-[clamp(46px,7vw,104px)] leading-[0.98]`}
+                    >
+                        Tu dinero, por fin legible.
+                    </h1>
+                    <p className="mx-auto mt-6 max-w-[44ch] text-[18px] text-white/75">
+                        Sube el extracto de tu banco en CSV o Excel y mira a
+                        dónde va cada euro. Sin dar acceso a tu banco.
+                    </p>
+                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+                        {p.demo && (
+                            <button
+                                type="button"
+                                onClick={entrarDemo}
+                                className={BOTON_AZUL}
+                            >
+                                Probar la cuenta de ejemplo
+                            </button>
+                        )}
+                        <Link href="/register" className={BOTON_BLANCO}>
+                            Crear tu cuenta
+                        </Link>
+                    </div>
                 </div>
             </div>
         </section>

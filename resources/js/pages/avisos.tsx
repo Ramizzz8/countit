@@ -103,7 +103,7 @@ export default function Avisos({
                         nota="cobros mensuales detectados"
                     >
                         <p className="cifra text-2xl font-semibold">
-                            <Cifra centimos={totalMes} />{' '}
+                            <Cifra centimos={totalMes} animar />{' '}
                             <span className="text-sm font-normal text-muted-foreground">
                                 al mes
                             </span>

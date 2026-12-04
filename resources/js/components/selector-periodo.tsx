@@ -29,7 +29,7 @@ export function SelectorPeriodo({ periodo }: { periodo: Periodo }) {
                     className={cn(
                         'pb-1 text-muted-foreground transition-colors hover:text-foreground',
                         periodo.tipo === o.tipo &&
-                            'text-foreground shadow-[inset_0_-1px_0_var(--linea)]',
+                            'text-foreground shadow-[inset_0_-2px_0_var(--linea)]',
                     )}
                 >
                     {o.texto}

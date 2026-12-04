@@ -81,7 +81,10 @@ export function Grafica({
         grafica.current?.setOption(
             {
                 animation: !sinMovimiento(),
-                animationDuration: 500,
+                animationDuration: 700,
+                animationEasing: 'cubicOut',
+                animationDurationUpdate: 350,
+                animationEasingUpdate: 'cubicOut',
                 aria: { enabled: true, label: { description: etiqueta } },
                 ...opcion,
             },

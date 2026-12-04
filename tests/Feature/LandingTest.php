@@ -14,7 +14,9 @@ it('la portada enseña el año de ejemplo con datos que cuadran', function () {
         ->has('mes.categorias')
         ->where('mes.etiqueta', 'octubre de 2026')
         ->where('mes.ahorro', fn ($v) => is_int($v))
-        ->has('ejemplos', 4));
+        ->has('ejemplos', 4)
+        ->has('ano', 365)
+        ->where('ano.364', fn ($v) => is_int($v) && $v >= 0));
 
     $mes = $this->get('/')->viewData('page')['props']['mes'];
     expect($mes['ingresos'] - $mes['gastos'])->toBe($mes['ahorro'])

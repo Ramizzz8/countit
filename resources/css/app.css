@@ -8,10 +8,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono:
-        'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+        'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
 
     --color-positive: var(--positive);
     --color-negative: var(--negative);
@@ -67,47 +66,46 @@
 }
 
 :root {
-    /* Terminal de datos: tarjetas más oscuras que el fondo, cifras que se apilan, signos en vez de color. */
-    --background: #171719;
+    /* Negro, azul eléctrico y blanco: superficies grafito sobre negro, un solo acento. */
+    --background: #050506;
     --foreground: #ffffff;
-    --card: #131217;
+    --card: #0f0f11;
     --card-foreground: #ffffff;
-    --popover: #1c1b1f;
+    --popover: #141416;
     --popover-foreground: #ffffff;
-    --primary: #f2f2f3;
-    --primary-foreground: #131217;
-    --secondary: #212023;
+    --primary: #2f6bff;
+    --primary-foreground: #ffffff;
+    --secondary: #18181b;
     --secondary-foreground: #ffffff;
-    --muted: #212023;
-    --muted-foreground: #8a8c92;
-    --accent: #212023;
+    --muted: #18181b;
+    --muted-foreground: #8d8f96;
+    --accent: #18181b;
     --accent-foreground: #ffffff;
     --destructive: #e5566f;
     --destructive-foreground: #e5566f;
-    --border: #2a2a2e;
-    --input: #3a3a3e;
-    --ring: #4a8ad6;
-    --raised: #212023;
-    --positive: #44a282;
-    --negative: #e5566f;
+    --border: #222226;
+    --input: #2e2e33;
+    --ring: #2f6bff;
+    --raised: #18181b;
+    --positive: #3fb68b;
+    --negative: #f0566f;
     --warning: #d9a441;
-    --linea: #4a8ad6;
+    --linea: #2f6bff;
     --chart-1: #f2f2f3;
-    --chart-2: #4a8ad6;
-    --chart-3: #44a282;
+    --chart-2: #2f6bff;
+    --chart-3: #3fb68b;
     --chart-4: #d9a441;
-    --chart-5: #e5566f;
-    --radius: 0.375rem;
-    --sidebar: #171719;
+    --chart-5: #f0566f;
+    --radius: 0.5rem;
+    --sidebar: #050506;
     --sidebar-foreground: #ffffff;
-    --sidebar-primary: #4a8ad6;
+    --sidebar-primary: #2f6bff;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #212023;
+    --sidebar-accent: #18181b;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #2a2a2e;
-    --sidebar-ring: #4a8ad6;
+    --sidebar-border: #1c1c20;
+    --sidebar-ring: #2f6bff;
 }
-
 
 @layer base {
     * {
@@ -141,4 +139,124 @@
         opacity: 0.25;
         transform: translateY(28px);
     }
+}
+
+/* ---------- Movimiento ----------
+ * Panel: entradas cortas (opacidad y 6 px) que nunca bloquean el clic.
+ * Portada: revelado de fotos, barras y piezas atadas al scroll.
+ * Con «reducir movimiento» no se mueve nada. */
+@media (prefers-reduced-motion: no-preference) {
+    .entra {
+        animation: entra 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .entra .tarjeta {
+        animation: entra 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .entra .tarjeta:nth-of-type(2) {
+        animation-delay: 40ms;
+    }
+    .entra .tarjeta:nth-of-type(3) {
+        animation-delay: 80ms;
+    }
+    .entra .tarjeta:nth-of-type(n + 4) {
+        animation-delay: 120ms;
+    }
+
+    @supports (animation-timeline: view()) {
+        .revela {
+            animation: revela linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 40%;
+        }
+        .revela > img {
+            animation: acerca linear both;
+            animation-timeline: view();
+            animation-range: entry 0% exit 100%;
+        }
+        .crece {
+            animation: crece linear both;
+            animation-timeline: view();
+            animation-range: entry 10% cover 45%;
+            transform-origin: bottom;
+        }
+    }
+
+    .flota {
+        animation: flota 7s ease-in-out infinite;
+    }
+    .barrido {
+        animation: barrido 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes entra {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+@keyframes revela {
+    from {
+        clip-path: inset(18% 8% 18% 8%);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+@keyframes acerca {
+    from {
+        transform: scale(1.16);
+    }
+    to {
+        transform: scale(1.02);
+    }
+}
+@keyframes crece {
+    from {
+        transform: scaleY(0.08);
+    }
+}
+@keyframes flota {
+    50% {
+        transform: translateY(-10px);
+    }
+}
+@keyframes barrido {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(200%);
+    }
+}
+
+/* Tarjetas del panel: el borde se enciende en azul al pasar, sin mover nada. */
+.tarjeta {
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+}
+.tarjeta:hover {
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+
+/* Rejilla de puntos de los paneles de la portada. */
+.puntos {
+    background-image: radial-gradient(
+        circle,
+        rgb(255 255 255 / 0.22) 1px,
+        transparent 1.2px
+    );
+    background-size: 28px 28px;
+    background-position: 14px 14px;
+}
+
+/* Página activa del menú lateral: una raya azul a la izquierda. */
+[data-sidebar='menu-button'] {
+    transition:
+        box-shadow 0.2s,
+        background-color 0.2s;
+}
+[data-sidebar='menu-button'][data-active='true'] {
+    box-shadow: inset 2px 0 0 var(--primary);
 }

@@ -116,7 +116,7 @@ export default function Inversiones({
                         }
                     >
                         <p className="cifra text-3xl font-semibold">
-                            <Cifra centimos={total.valor} />
+                            <Cifra centimos={total.valor} animar />
                         </p>
                         <p className="mt-1 text-sm text-muted-foreground">
                             <Cifra centimos={ganancia} signo polaridad /> sobre

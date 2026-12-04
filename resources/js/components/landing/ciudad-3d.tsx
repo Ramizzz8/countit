@@ -3,11 +3,11 @@ import * as THREE from 'three';
 
 export type Mes = { mes: string; gasto: number; ahorro: number };
 
-const VIDRIO = 0x1c2a3d;
-const VIDRIO_ACTIVO = 0x2f5f99;
-const ARISTA = 0x4a8ad6;
-const AHORRO = 0x44a282;
-const DEFICIT = 0xe5566f;
+const VIDRIO = 0x111a33;
+const VIDRIO_ACTIVO = 0x2f6bff;
+const ARISTA = 0x2f6bff;
+const AHORRO = 0x3fb68b;
+const DEFICIT = 0xf0566f;
 
 /**
  * El año de Marta como una ciudad: 12 columnas de vidrio oscuro, una por mes. La altura es lo gastado y la
@@ -54,7 +54,7 @@ export default function Ciudad3D({
         const sol = new THREE.DirectionalLight(0xffffff, 1.6);
         sol.position.set(6, 12, 8);
         escena.add(sol);
-        const contra = new THREE.DirectionalLight(0x4a8ad6, 0.9);
+        const contra = new THREE.DirectionalLight(0x2f6bff, 0.9);
         contra.position.set(-8, 4, -6);
         escena.add(contra);
 
@@ -62,7 +62,7 @@ export default function Ciudad3D({
         ciudad.position.set(0, 0, 0);
         escena.add(ciudad);
 
-        const suelo = new THREE.GridHelper(22, 22, 0x2a2a2e, 0x1f1f23);
+        const suelo = new THREE.GridHelper(22, 22, 0x26262b, 0x18181b);
         suelo.position.y = -0.001;
         ciudad.add(suelo);
 

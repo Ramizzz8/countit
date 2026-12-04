@@ -6,12 +6,12 @@
 export const COLOR = {
     tinta: '#ffffff',
     gris: '#8a8c92',
-    regla: '#26252a',
-    superficie: '#131217',
-    elevado: '#212023',
-    acento: '#4a8ad6',
-    sube: '#44a282',
-    baja: '#e5566f',
+    regla: '#1f1f23',
+    superficie: '#0f0f11',
+    elevado: '#18181b',
+    acento: '#2f6bff',
+    sube: '#3fb68b',
+    baja: '#f0566f',
     otros: '#6b6b72',
 };
 
@@ -34,8 +34,8 @@ export const SECUENCIAL = [
     '#3987e5',
 ];
 
-export const FUENTE = "'Public Sans Variable', system-ui, sans-serif";
-export const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
+export const FUENTE = "'Geist Variable', system-ui, sans-serif";
+export const MONO = "'Geist Mono Variable', ui-monospace, monospace";
 
 export const temaCountit = {
     color: CATEGORICA,
@@ -49,8 +49,8 @@ export const temaCountit = {
         itemHeight: 10,
     },
     tooltip: {
-        backgroundColor: '#1c1b1f',
-        borderColor: '#2f2e33',
+        backgroundColor: '#141416',
+        borderColor: '#2a2a2f',
         borderWidth: 1,
         padding: [8, 10],
         textStyle: { color: COLOR.tinta, fontSize: 12, fontFamily: FUENTE },

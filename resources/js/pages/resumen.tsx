@@ -78,7 +78,7 @@ export default function Resumen(p: Props) {
                 <aside className="space-y-6">
                     <Tarjeta titulo="Patrimonio neto" nota="hoy">
                         <p className="cifra text-3xl font-semibold">
-                            <Cifra centimos={p.patrimonio.actual} />
+                            <Cifra centimos={p.patrimonio.actual} animar />
                         </p>
                         <p className="mt-1 text-sm text-muted-foreground">
                             <Cifra
@@ -116,7 +116,7 @@ export default function Resumen(p: Props) {
 
                     <Tarjeta titulo="Gasto de este mes" nota="consumo">
                         <p className="cifra text-2xl font-semibold">
-                            <Cifra centimos={p.gastoMes.actual} />
+                            <Cifra centimos={p.gastoMes.actual} animar />
                         </p>
                         {p.gastoMes.meses > 0 && (
                             <>

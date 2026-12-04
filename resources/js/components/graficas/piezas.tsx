@@ -94,7 +94,7 @@ export function Sankey({
                                     : n.nombre === 'Déficit'
                                       ? COLOR.baja
                                       : n.nombre === 'Ingresos'
-                                        ? '#f2f2f3'
+                                        ? COLOR.acento
                                         : '#8a8c92',
                             borderWidth: 0,
                         },
@@ -176,9 +176,21 @@ export function AreaPatrimonio({
                     type: 'line',
                     name: 'Patrimonio neto',
                     showSymbol: false,
-                    lineStyle: { width: 2, color: '#f2f2f3' },
-                    itemStyle: { color: '#f2f2f3' },
-                    areaStyle: { color: 'rgba(242,242,243,0.06)' },
+                    lineStyle: { width: 2, color: COLOR.acento },
+                    itemStyle: { color: COLOR.acento },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0,
+                            y: 0,
+                            x2: 0,
+                            y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(47,107,255,0.28)' },
+                                { offset: 1, color: 'rgba(47,107,255,0)' },
+                            ],
+                        },
+                    },
                     data: serie.map((p) => [p.fecha, p.neto]),
                 },
             ],
